@@ -268,3 +268,14 @@
   background: var(--text);
   transition: width 0.45s var(--ease-io);
 }
+
+/* after the intake is sent only the confirmation stays */
+.steps.is-sent .step-nav,
+.steps.is-sent .progress {
+  display: none;
+}
+.steps.is-sent .form-status {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+}

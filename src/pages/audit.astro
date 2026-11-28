@@ -1,5 +1,5 @@
 ---
-// Free audit page: centred hero, then a short form that opens an email to us.
+// Free audit page: centred hero, then a short form that is emailed to us (src/lib/send.ts).
 // No top banner here, since it points to this page.
 import Home from '../layouts/Home.astro';
 import Nav from '../components/home/Nav.astro';
@@ -39,7 +39,7 @@ const schema = [
             </p>
           </div>
 
-          <form class="ap-form rise" style="--w:1" data-mail-form data-subject="Free audit request" data-email={brand.email}>
+          <form class="ap-form rise" style="--w:1" data-mail-form data-kind="audit" data-email={brand.email}>
             <div class="two">
               <label><span>Name</span><input name="name" autocomplete="name" placeholder="Jane Doe" required /></label>
               <label><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="jane@company.com" required /></label>

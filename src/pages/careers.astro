@@ -1,5 +1,5 @@
 ---
-// Careers page: a short form that opens an email to us.
+// Careers page: a short form that is emailed to us (src/lib/send.ts).
 import Home from '../layouts/Home.astro';
 import Nav from '../components/home/Nav.astro';
 import Footer from '../components/home/Footer.astro';
@@ -25,7 +25,7 @@ import '../styles/apply.css';
             </p>
           </div>
 
-          <form class="ap-form rise" style="--w:1" data-mail-form data-subject="Application" data-email={brand.email}>
+          <form class="ap-form rise" style="--w:1" data-mail-form data-kind="careers" data-email={brand.email}>
             <div class="two">
               <label><span>Name</span><input name="name" autocomplete="name" placeholder="Jane Doe" required /></label>
               <label><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="jane@email.com" required /></label>

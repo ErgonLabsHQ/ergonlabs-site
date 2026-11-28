@@ -1585,3 +1585,25 @@ html:not(.js) .giant text {
     opacity: 1;
   }
 }
+
+/* what a form says after Send (src/lib/send.ts) */
+.form-status {
+  margin: 14px 0 0;
+  font: 500 14px/22px var(--font);
+  color: var(--muted);
+}
+.form-status[data-state='ok'] {
+  color: var(--text);
+}
+.form-status[data-state='fail'] a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ap-form .form-status {
+  text-align: center;
+}
+button[type='submit']:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

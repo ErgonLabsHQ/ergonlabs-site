@@ -1,7 +1,7 @@
 ---
 // "Start a project" intake: one short question per step with a progress bar.
-// Continue stays disabled until the step is answered. The last step opens an email to us with every answer,
-// the same way the other forms on the site work.
+// Continue stays disabled until the step is answered. The last step emails every answer to us, the same way
+// the other forms on the site work (src/lib/send.ts).
 import Home from '../layouts/Home.astro';
 import Nav from '../components/home/Nav.astro';
 import Footer from '../components/home/Footer.astro';
@@ -83,8 +83,11 @@ const timing = ['As soon as possible', 'Within a month', 'In 1 – 3 months', 'J
 </Home>
 
 <script>
+  import { wire } from '../lib/send';
+
   const form = document.querySelector<HTMLFormElement>('[data-intro]');
   if (form) {
+    const send = wire(form, 'intro');
     const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
     const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
     const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
@@ -111,7 +114,7 @@ const timing = ['As soon as possible', 'Within a month', 'In 1 – 3 months', 'J
       at = Math.max(0, at - 1);
       show();
     });
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!answered(steps[at])) return;
       if (at < steps.length - 1) {
@@ -120,19 +123,21 @@ const timing = ['As soon as possible', 'Within a month', 'In 1 – 3 months', 'J
         return;
       }
       const d = new FormData(form);
-      const body = [
-        `Name: ${d.get('name')}`,
-        `Company: ${d.get('company')}`,
-        `Email: ${d.get('email')}`,
-        d.get('website') ? `Website: ${d.get('website')}` : '',
-        `Help with: ${d.getAll('need').join(', ')}`,
-        `Budget: ${d.get('budget')}`,
-        `Start: ${d.get('timing')}`,
-        '',
-        String(d.get('details')),
-      ].filter((l, i) => l || i === 7).join('\n');
-      const subject = `Project enquiry from ${d.get('name')} (${d.get('company')})`;
-      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const sent = await send([
+        ['Name', String(d.get('name'))],
+        ['Company', String(d.get('company'))],
+        ['Email', String(d.get('email'))],
+        ['Website', String(d.get('website') ?? '')],
+        ['Help with', d.getAll('need').join(', ')],
+        ['Budget', String(d.get('budget'))],
+        ['Start', String(d.get('timing'))],
+        ['Project', String(d.get('details'))],
+      ]);
+      // sent: the answers are cleared, so close the steps and leave only the confirmation
+      if (sent) {
+        steps.forEach((s) => (s.hidden = true));
+        next.hidden = back.hidden = true;
+      }
     });
     show();
   }

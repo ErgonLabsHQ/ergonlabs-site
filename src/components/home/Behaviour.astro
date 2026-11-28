@@ -5,6 +5,7 @@
 ---
 
 <script>
+  import { wire, rowsOf } from '../../lib/send';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
 
@@ -197,27 +198,28 @@
     }),
   );
 
-  // /audit and /careers: every filled field goes into the email body, under its label
-  document.querySelectorAll<HTMLFormElement>('[data-mail-form]').forEach((f) =>
+  // /audit and /careers: every filled field is sent, under its label
+  document.querySelectorAll<HTMLFormElement>('[data-mail-form]').forEach((f) => {
+    const send = wire(f, f.dataset.kind as 'audit' | 'careers');
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      const d = new FormData(f);
-      const lines = [...f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[name], textarea[name]')]
-        .map((el) => [el.closest('label')?.querySelector('span')?.textContent ?? el.name, String(d.get(el.name) ?? '').trim()])
-        .filter(([, v]) => v)
-        .map(([k, v]) => (v.includes('\n') ? `${k}:\n${v}` : `${k}: ${v}`));
-      const subject = `${f.dataset.subject} from ${d.get('name')}`;
-      window.location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n\n'))}`;
-    }),
-  );
-
-  // contact form opens the mail app with the message filled in
-  const form = document.querySelector<HTMLFormElement>('[data-form]');
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const d = new FormData(form);
-    const needs = d.getAll('need').join(', ') || 'Not specified';
-    const body = `Name: ${d.get('name')}\nEmail: ${d.get('email')}\nAbout: ${needs}\n\n${d.get('message')}`;
-    window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Project enquiry from ${d.get('name')}`)}&body=${encodeURIComponent(body)}`;
+      send(rowsOf(f));
+    });
   });
+
+  // the contact form on the home page
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+  if (form) {
+    const send = wire(form, 'contact');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      send([
+        ['Name', String(d.get('name'))],
+        ['Email', String(d.get('email'))],
+        ['About', d.getAll('need').join(', ') || 'Not specified'],
+        ['Message', String(d.get('message'))],
+      ]);
+    });
+  }
 </script>
