@@ -10,7 +10,7 @@ We work as a senior extension of a client's team, designing, building and runnin
 - [Founders](https://www.ergonlabs.studio/founders): Muhammad Rizwan (co-founder, engineering) and Talha Asif (co-founder, AI research)
 - [Free AI audit](https://www.ergonlabs.studio/audit): send a product, repository or AI feature and a senior engineer shows what to fix, for free
 - [Start a project](https://www.ergonlabs.studio/intro): project enquiry form; an engineer replies within one working day
-- [Careers](https://www.ergonlabs.studio/careers): we work only with senior engineers and AI researchers
+- [Careers](https://www.ergonlabs.studio/careers): we hire senior engineers, AI researchers and product designers
 
 ## Services
 
