@@ -99,7 +99,11 @@ const topics = [...new Set(pieces.map((p) => p.topic))].sort();
     b.addEventListener('click', () => {
       const want = b.dataset.topicPick ?? '';
       picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      cards.forEach((c) => (c.hidden = !!want && c.dataset.topic !== want));
+      cards.forEach((c) => {
+        // the page-load entrance (.rise) would play again, delay included, each time a hidden card comes back
+        c.classList.remove('rise');
+        c.hidden = !!want && c.dataset.topic !== want;
+      });
     }),
   );
 </script>
