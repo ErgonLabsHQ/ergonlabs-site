@@ -44,7 +44,8 @@ const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function page(label, form, name, email, rows) {
   const font = "font-family:Geist,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
   const value = (v) => (/^https?:\/\/\S+$/.test(v) ? `<a href="${esc(v)}" style="color:#232323">${esc(v)}</a>` : esc(v));
-  const short = rows.filter(([, v]) => !v.includes('\n') && v.length <= 90);
+  // the name is the heading, so it is not repeated in the table
+  const short = rows.filter(([k, v]) => k !== 'Name' && !v.includes('\n') && v.length <= 90);
   const long = rows.filter(([, v]) => v.includes('\n') || v.length > 90);
   const line = (k, v) =>
     `<tr><td style="padding:10px 16px 10px 0;border-bottom:1px solid #e4e4e4;${font};font-size:12px;line-height:20px;letter-spacing:.06em;text-transform:uppercase;color:#707070;white-space:nowrap;vertical-align:top">${esc(k)}</td>` +
