@@ -1,0 +1,447 @@
+/* The way in to the design guides (/lab/arrival). Its own form: a living picture fixed behind the whole page
+   (the field canvas), an entrance drawn on a second canvas above everything, and solid cards floating over
+   the picture. The site's nav, type and footer stay; the stage has its own colours. Square corners throughout. */
+
+/* black and white, like the rest of the site. The only colour on the page is the black hole. */
+:root {
+  --ar-paper: #efefef;
+  --ar-ink: #232323;
+  --ar-soft: #5f5f5f;
+  --ar-night: #141414;
+  --ar-leaf: #707070;
+}
+
+.ar-garden,
+.ar-over {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.ar-garden {
+  z-index: 0;
+  background: #1d1d1d;
+}
+.ar-over {
+  /* above the nav while the entrance plays */
+  z-index: 100;
+}
+html.ar-lock,
+html.ar-lock body {
+  overflow: hidden;
+}
+
+.ar-main.dk {
+  position: relative;
+  z-index: 1;
+  /* the nav floats over the picture */
+  margin-top: -65px;
+  background: transparent;
+}
+.ar-end {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- the opening screen ---------- */
+.ar-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  padding-top: clamp(120px, 19vh, 190px);
+}
+.ar-title {
+  max-width: 520px;
+}
+.ar-title .chip {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f3f7f5;
+  margin-bottom: 22px;
+}
+.ar-title h1 {
+  font-size: clamp(44px, 6.4vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: #efefef;
+}
+.ar-title .lede {
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(243, 247, 245, 0.86);
+  max-width: 44ch;
+}
+.ar-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 30px;
+}
+.ar-acts .btn {
+  --b: #efefef;
+  --c: #232323;
+  padding: 15px 20px;
+  cursor: pointer;
+}
+.ar-acts p {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(243, 247, 245, 0.72);
+  max-width: 26ch;
+}
+/* the words arrive with the burst, one after another */
+.ar-title > * {
+  opacity: 0;
+  translate: 0 22px;
+  transition: opacity 0.7s var(--ease-io), translate 0.9s var(--ease);
+}
+.ar-live .ar-title > * {
+  opacity: 1;
+  translate: 0 0;
+}
+.ar-live .ar-title > :nth-child(1) {
+  transition-delay: 0.45s;
+}
+.ar-live .ar-title > :nth-child(2) {
+  transition-delay: 0.55s;
+}
+.ar-live .ar-title > :nth-child(3) {
+  transition-delay: 0.7s;
+}
+.ar-live .ar-title > :nth-child(4) {
+  transition-delay: 0.85s;
+}
+
+/* ---------- cards over the picture ---------- */
+.ar-how,
+.ar-when,
+.ar-stay {
+  padding-bottom: 22vh;
+}
+.ar-how .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16vh;
+}
+.ar-card {
+  background: var(--ar-paper);
+  color: var(--ar-ink);
+  width: min(540px, 100%);
+}
+.ar-right {
+  align-self: flex-end;
+}
+.ar-head {
+  background: var(--ar-night);
+  color: #f3f7f5;
+  padding: 26px 28px 28px;
+  width: min(440px, 100%);
+}
+.ar-head h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.ar-head p {
+  margin-top: 12px;
+  color: rgba(243, 247, 245, 0.74);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.ar-demo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ar-night);
+  touch-action: pan-y;
+}
+.ar-soil {
+  cursor: crosshair;
+}
+.ar-txt {
+  padding: 22px 26px 26px;
+}
+.ar-n {
+  display: block;
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ar-leaf);
+  margin-bottom: 12px;
+}
+.ar-card h3 {
+  font-size: 24px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--ar-ink);
+}
+.ar-card p {
+  margin-top: 12px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ar-soft);
+}
+.ar-head p {
+  color: rgba(243, 247, 245, 0.74);
+}
+
+.ar-knob {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ar-soft);
+}
+.ar-knob b {
+  font: 500 12.5px/1 var(--mono);
+  color: var(--ar-ink);
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.ar-knob input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.ar-knob input::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(22, 41, 44, 0.2);
+}
+.ar-knob input::-moz-range-track {
+  height: 3px;
+  background: rgba(22, 41, 44, 0.2);
+}
+.ar-knob input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  background: var(--ar-ink);
+  border: 0;
+  border-radius: 0;
+}
+.ar-knob input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--ar-ink);
+  border: 0;
+  border-radius: 0;
+}
+.ar-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 18px;
+}
+.ar-rules button {
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 11px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--ar-soft);
+  box-shadow: inset 0 0 0 1px rgba(22, 41, 44, 0.28);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ar-rules button[aria-pressed='true'] {
+  background: var(--ar-ink);
+  color: var(--ar-paper);
+  box-shadow: none;
+}
+.ar-rules button:focus-visible,
+.ar-knob input:focus-visible,
+.ar-acts .btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.ar-when .wrap,
+.ar-stay .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.ar-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: min(820px, 100%);
+}
+.ar-note {
+  width: auto;
+  padding: 22px 26px 26px;
+}
+.ar-note h3 {
+  font-size: 19px;
+}
+.ar-stay {
+  min-height: 78vh;
+}
+
+@media (max-width: 899px) {
+  .ar-hero {
+    padding-top: 108px;
+  }
+  .ar-title .lede {
+    font-size: 16.5px;
+  }
+  .ar-how .wrap {
+    gap: 9vh;
+  }
+  .ar-how,
+  .ar-when,
+  .ar-stay {
+    padding-bottom: 14vh;
+  }
+  .ar-notes {
+    grid-template-columns: 1fr;
+  }
+  .ar-txt,
+  .ar-note {
+    padding: 18px 20px 22px;
+  }
+  .ar-card h3 {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-title > * {
+    transition: none;
+  }
+}
+
+/* ---------- film capture (?film): the entrance and the opening screen alone ---------- */
+html.film .nav,
+html.film .ar-guides,
+html.film .ar-stay,
+html.film .ar-end,
+html.film .cursor {
+  display: none !important;
+}
+html.film .ar-main {
+  margin-top: 0;
+}
+html.film *,
+html.film *::before,
+html.film *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- the guides: large cards, left and right, with the field showing between them ---------- */
+.ar-guides {
+  padding-bottom: 22vh;
+  scroll-margin-top: 90px;
+}
+.ar-guides .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16vh;
+}
+.ar-guide {
+  display: block;
+  width: min(640px, 100%);
+  transition: translate 0.35s var(--ease);
+}
+.ar-guide:hover {
+  translate: 0 -6px;
+}
+.ar-shot {
+  overflow: hidden;
+  background: var(--ar-night);
+  aspect-ratio: 1600 / 1040;
+}
+.ar-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s var(--ease);
+}
+.ar-guide:hover .ar-shot img {
+  scale: 1.03;
+}
+.ar-guide h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--ar-ink);
+}
+.ar-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  font: 700 15px/1 var(--font);
+  letter-spacing: -0.01em;
+  color: var(--ar-ink);
+}
+.ar-go svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  transition: translate 0.35s var(--ease);
+}
+.ar-guide:hover .ar-go svg {
+  translate: 4px 0;
+}
+.ar-guide:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
+}
+.ar-again {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: 500 13.5px/1.4 var(--font);
+  color: rgba(243, 247, 245, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ar-again:hover {
+  color: #fff;
+}
+.ar-acts p {
+  flex-basis: 100%;
+  max-width: none;
+}
+@media (max-width: 899px) {
+  .ar-guides .wrap {
+    gap: 9vh;
+  }
+  .ar-guides {
+    padding-bottom: 14vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-guide,
+  .ar-shot img,
+  .ar-go svg {
+    transition: none;
+  }
+}
+
+/* the dark heading card gets a hairline so it does not vanish into the field */
+.ar-head {
+  box-shadow: inset 0 0 0 1px rgba(239, 239, 239, 0.16);
+}
+.ar-guide:focus-visible {
+  outline-color: #efefef;
+}

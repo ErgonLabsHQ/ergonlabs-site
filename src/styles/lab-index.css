@@ -129,3 +129,33 @@
   }
 }
 
+
+/* ---------- topic filter ---------- */
+.lab-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4.5px;
+  margin-bottom: 24px;
+}
+.lab-filter button {
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 10px 13px;
+  border: 0;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.lab-filter button:hover {
+  color: var(--text);
+}
+.lab-filter button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+.lab-lead[hidden],
+.lab-card[hidden] {
+  display: none;
+}

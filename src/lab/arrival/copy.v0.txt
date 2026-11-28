@@ -1,0 +1,191 @@
+---
+// Lab piece (design): "Make an entrance". The page opens with speed streaks and a black hole, bursts open from
+// the middle and lands in a garden that lives behind the whole page. Then it takes the effect apart in five
+// small demos that run the same drawing code.
+// Scene code: src/lab/arrival (fx.ts = the drawing pieces, world.ts = the entrance and the garden,
+// page.ts = this page). Styles: styles/lab-arrival.css. `?film` shows the scene alone for capture.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import '../../styles/lab-arrival.css';
+
+// The copy as first written, before the humanize pass and the Codex check, is in src/lab/arrival/copy.v0.json
+const notes = [
+  {
+    h: 'It costs your visitor three seconds',
+    p: 'Nothing here can be read until the entrance is over. Any key or click skips it. On a page people come back to every day, leave it out.',
+  },
+  {
+    h: 'Motion makes some people ill',
+    p: 'If your device asks for reduced motion, none of this plays. You get the garden already grown and standing still.',
+  },
+  {
+    h: 'Phones have less to spare',
+    p: 'Small screens get about half the streaks, birds and plants. Everything is drawn on two canvases, so the page around them stays light.',
+  },
+  {
+    h: 'It has to be about something',
+    p: "Here the entrance is the subject, so it earns its place. On a pricing page the same three seconds would only be in the way.",
+  },
+];
+---
+
+<Home
+  title="Make an entrance — Ergon Labs"
+  description="A page that arrives through a black hole and lands in a living garden, then takes the effect apart: speed streaks, the hole, the burst, flocking birds and growing plants, all drawn in code."
+>
+  <canvas class="ar-garden" data-garden aria-hidden="true"></canvas>
+  <canvas class="ar-over" data-over aria-hidden="true" hidden></canvas>
+
+  <Nav current="/lab" banner={false} />
+
+  <main class="ar-main dk" data-arrival data-scrub="0,0.2,0.36,0.52,0.68,0.84,1" data-scrub-wait="6500">
+    <section class="ar-hero">
+      <div class="wrap">
+        <div class="ar-title">
+          <a class="chip" href="/lab">Ergon Labs · Design</a>
+          <h1>Make an entrance.</h1>
+          <p class="lede">
+            You flew past a black hole and landed in a garden. None of it is video. It's a few hundred lines of
+            drawing code, and this page takes it apart.
+          </p>
+          <div class="ar-acts">
+            <button type="button" class="btn" data-replay>Play it again</button>
+            <p>Click anywhere to plant something. Scroll, and the day moves on.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ar-how">
+      <div class="wrap">
+        <div class="ar-card ar-head">
+          <h2>How it's made</h2>
+          <p>Five small tricks. Each one is running below, and you can change it.</p>
+        </div>
+
+        <article class="ar-card">
+          <canvas class="ar-demo" data-demo="warp" aria-hidden="true"></canvas>
+          <div class="ar-txt">
+            <span class="ar-n">Speed</span>
+            <h3>Speed is lines.</h3>
+            <p>
+              Each streak is a dot flying at you, drawn as a line from where it was a moment ago to where it is
+              now. A faster dot leaves a longer line. That's the whole effect.
+            </p>
+            <label class="ar-knob">
+              <span>Speed <b data-knob-out="speed">1.5</b></span>
+              <input type="range" min="0" max="5" step="0.1" value="1.5" data-knob="speed" />
+            </label>
+          </div>
+        </article>
+
+        <article class="ar-card ar-right">
+          <canvas class="ar-demo" data-demo="hole" aria-hidden="true"></canvas>
+          <div class="ar-txt">
+            <span class="ar-n">The hole</span>
+            <h3>A black hole is a disc and a ring.</h3>
+            <p>
+              A black circle. A flat ring tilted towards you, drawn in two halves: one behind the circle, one in
+              front. The dashes turn at different speeds, and the far side is drawn again, bent over the top.
+            </p>
+            <label class="ar-knob">
+              <span>Spin <b data-knob-out="spin">1.0</b></span>
+              <input type="range" min="0" max="6" step="0.1" value="1" data-knob="spin" />
+            </label>
+            <label class="ar-knob">
+              <span>Tilt <b data-knob-out="tilt">0.30</b></span>
+              <input type="range" min="0.08" max="1" step="0.01" value="0.3" data-knob="tilt" />
+            </label>
+          </div>
+        </article>
+
+        <article class="ar-card">
+          <canvas class="ar-demo" data-demo="curtain" aria-hidden="true"></canvas>
+          <div class="ar-txt">
+            <span class="ar-n">The burst</span>
+            <h3>The explosion is a hole in a curtain.</h3>
+            <p>
+              The dark screen is a layer on top of the page. The burst rubs a growing circle out of it, so the
+              page shows through from the middle outwards. The garden was there the whole time.
+            </p>
+            <label class="ar-knob">
+              <span>Open <b data-knob-out="open">35%</b></span>
+              <input type="range" min="0" max="1" step="0.01" value="0.35" data-knob="open" />
+            </label>
+          </div>
+        </article>
+
+        <article class="ar-card ar-right">
+          <canvas class="ar-demo" data-demo="flock" aria-hidden="true"></canvas>
+          <div class="ar-txt">
+            <span class="ar-n">The birds</span>
+            <h3>The birds follow three rules.</h3>
+            <p>
+              Keep apart. Steer the way your neighbours are heading. Stay with the group. Nobody leads. Craig
+              Reynolds wrote the rules down in 1987. Switch one off, or chase them with the pointer.
+            </p>
+            <div class="ar-rules">
+              <button type="button" aria-pressed="true" data-rule="apart">Keep apart</button>
+              <button type="button" aria-pressed="true" data-rule="align">Same heading</button>
+              <button type="button" aria-pressed="true" data-rule="together">Stay together</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="ar-card">
+          <canvas class="ar-demo ar-soil" data-demo="grow" aria-hidden="true"></canvas>
+          <div class="ar-txt">
+            <span class="ar-n">The plants</span>
+            <h3>A plant is one rule, repeated.</h3>
+            <p>
+              Grow a piece, lean a little, put something at the tip. A fern is the same leaf drawn eight times,
+              smaller each time. Click the picture to plant one.
+            </p>
+            <div class="ar-rules">
+              <button type="button" data-grow-clear>Start over</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="ar-when">
+      <div class="wrap">
+        <div class="ar-card ar-head">
+          <h2>When not to do this</h2>
+          <p>An entrance like this is easy to overuse. These are the limits we built in.</p>
+        </div>
+        <div class="ar-notes">
+          {
+            notes.map((n) => (
+              <div class="ar-card ar-note">
+                <h3>{n.h}</h3>
+                <p>{n.p}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="ar-stay">
+      <div class="wrap">
+        <div class="ar-card ar-head">
+          <h2>Stay a while.</h2>
+          <p>The garden keeps going. Plant a few more, then scroll back up and watch the morning come back.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ar-end">
+    <Closing />
+    <Footer />
+  </div>
+</Home>
+
+<script>
+  import '../../lab/arrival/page.ts';
+</script>

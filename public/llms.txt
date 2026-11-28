@@ -28,6 +28,16 @@ We work as a senior extension of a client's team, designing, building and runnin
 - Embed: senior engineers joining a team that is short of senior people (billed monthly)
 - Advise: a decision you only get to make once
 
+## Lab
+
+Interactive explanations that run in the browser. No language model runs on these pages. https://www.ergonlabs.studio/lab
+
+- [Why the AI forgot what you said](https://www.ergonlabs.studio/lab/context-window): the context window. A model keeps nothing between turns, so the app re-sends the conversation each time, and one request only holds so many tokens. When a chat no longer fits, the app drops, pins, summarises or stores and fetches old turns.
+- [An AI agent is a loop](https://www.ergonlabs.studio/lab/agent-loop): how AI agents work. The model writes a tool call, the app runs the tool, the result joins the conversation and the model is called again, until it writes an answer. Covers a failing tool, a step cap and human approval before a refund.
+- [Same screen, eight fixes](https://www.ergonlabs.studio/lab/ugly-to-polished): eight UI design rules you can check on any screen: one spacing scale, one left edge, three type sizes, one filled button, 4.5 to 1 text contrast, one accent colour, one family of corners, and visible hover, press and focus states. The visitor fixes a booking screen and times both versions.
+- [Why motion feels good](https://www.ergonlabs.studio/lab/motion): interface motion. Ease-out for entrances and ease-in for exits, longer distances take longer, springs are set by stiffness and damping, a small stagger leads the eye, a little overshoot suits small controls, and reduced motion replaces travel with a fade.
+- [Design, taken apart](https://www.ergonlabs.studio/lab/arrival): the way in to the design guides.
+
 ## Contact
 
 - Email: ergonlabs.hq@gmail.com

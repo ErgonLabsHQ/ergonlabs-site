@@ -1,17 +1,8 @@
 // Page behaviour for /lab/context-window: the scroll-driven story and the sandbox.
 import { Convo, story, tokenize, CAP, QUESTION, type Mode, type Msg, type Role } from './convo';
 import { Desk, DEPTH, type Hover } from './engine';
-
-const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
-const mobile = () => innerWidth < 900;
-/** right edge of the story's text column, in px from the left of the viewport */
-const textEdge = () => Math.max(18, (innerWidth - 1102) / 2) + Math.min(430, innerWidth * 0.36);
-const FILM = new URLSearchParams(location.search).has('film');
-if (FILM) document.documentElement.classList.add('film');
-
-function esc(s: string) {
-  return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-}
+import { $, esc, mobile, FILM, storyInset, scrollStory, runWhileVisible } from '../kit/story';
+import { filmRig } from '../kit/film';
 
 function meter(c: Convo, used: HTMLElement | null, cap: HTMLElement | null, bar: HTMLElement | null) {
   const n = c.used();
@@ -84,18 +75,11 @@ function initStory() {
   const used = $('[data-used]');
   const capEl = $('[data-cap]');
   const bar = $('[data-bar]');
-  let cur = -1;
   let shown: Convo | null = null;
   let tagMode: 'fact' | 'none' = 'none';
 
   const insets = () => {
-    desk.inset = FILM
-      ? mobile()
-        ? { l: 16, r: 16, t: 300, b: 150 }
-        : { l: innerWidth * 0.48, r: 120, t: 130, b: 120 }
-      : mobile()
-        ? { l: 14, r: 14, t: 86, b: Math.round(innerHeight * 0.4) }
-        : { l: textEdge() + 110, r: 150, t: 170, b: 130 };
+    desk.inset = storyInset();
   };
   insets();
 
@@ -133,12 +117,8 @@ function initStory() {
     tagMode = s.glow ? 'fact' : 'none';
   };
 
-  const goto = (i: number, instant = false) => {
-    if (i === cur) return;
-    const forward = i === cur + 1 && !instant && !desk.reduce;
-    cur = i;
+  const enter = (i: number, forward: boolean, instant: boolean) => {
     const s = STEPS[i];
-    desk.cancel();
     frame(s, instant);
     if (!forward) {
       const { c, answer } = story(s.upto, s.mode);
@@ -176,35 +156,16 @@ function initStory() {
   };
   desk.onHover = (h) => tip(tipEl, h);
 
-  if (FILM) {
-    goto(0, true);
-    return { desk, show, frame };
-  }
-  const stepEls = [...document.querySelectorAll<HTMLElement>('[data-step]')];
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        const i = stepEls.indexOf(e.target as HTMLElement);
-        stepEls.forEach((el, k) => el.classList.toggle('on', k === i));
-        goto(i);
-      }
+  const steps = scrollStory({
+    stage,
+    scene: desk,
+    show: enter,
+    onResize: () => {
+      insets();
+      desk.resize();
+      if (steps.current() >= 0) frame(STEPS[steps.current()], true);
     },
-    { rootMargin: '-48% 0px -48% 0px' },
-  );
-  stepEls.forEach((el) => io.observe(el));
-
-  // run only while on screen
-  new IntersectionObserver(([e]) => (e.isIntersecting ? desk.start() : desk.stop())).observe(stage);
-  addEventListener('resize', () => {
-    insets();
-    desk.resize();
-    if (cur >= 0) frame(STEPS[cur], true);
   });
-
-  goto(0, true);
-  stepEls[0]?.classList.add('on');
-  desk.draw();
   return { desk, show, frame };
 }
 
@@ -212,15 +173,8 @@ function initStory() {
 // Film: the same scene driven by the narration's timeline (film.json), advanced one video frame at a time by
 // the capture script (lab-film/render.mjs). Nothing here depends on the wall clock.
 
-type Cue = [number, string, ...unknown[]];
 function initFilm(api: NonNullable<ReturnType<typeof initStory>>) {
   const { desk, show, frame } = api;
-  const cap = $('[data-cap]');
-  const capChip = $('[data-cap-chip]');
-  const capH = $('[data-cap-h]');
-  const capSub = $('[data-cap-sub]');
-  let queue: { t: number; cue: Cue }[] = [];
-  let capAt = -9;
   let glow = false;
   let cam: [number, number, boolean] = [0, 18, false];
   const NOTE: Record<string, string> = {
@@ -230,7 +184,7 @@ function initFilm(api: NonNullable<ReturnType<typeof initStory>>) {
     store: 'The search brought the allergy back.',
   };
   const look = () => frame({ upto: 0, cam: [cam[0], cam[1]], glow, mode: cam[2] ? { store: true } : undefined, play: [] });
-  const run = (c: Cue) => {
+  filmRig(desk, (c) => {
     const [, what, a, b, d] = c;
     if (what === 'story') {
       const name = (b as string) ?? '';
@@ -243,40 +197,8 @@ function initFilm(api: NonNullable<ReturnType<typeof initStory>>) {
     } else if (what === 'glow') {
       glow = !!a;
       look();
-    } else if (what === 'cap' && cap && capChip && capH && capSub) {
-      capChip.textContent = (a as string) ?? '';
-      capChip.hidden = !a;
-      capH.textContent = (b as string) ?? '';
-      capSub.textContent = (d as string) ?? '';
-      capSub.hidden = !d;
-      capAt = desk.time;
     }
-  };
-  const film = {
-    /** line start times in seconds, from the measured narration */
-    load(starts: number[], lines: { cues: Cue[] }[]) {
-      queue = [];
-      lines.forEach((l, i) => l.cues.forEach((cue) => queue.push({ t: starts[i] + cue[0], cue })));
-      queue.sort((x, y) => x.t - y.t);
-      desk.time = 0;
-    },
-    /** advance by one video frame (n scene steps), then draw */
-    tick(n = 2) {
-      for (let i = 0; i < n; i++) {
-        while (queue.length && queue[0].t <= desk.time) run(queue.shift()!.cue);
-        desk.step();
-      }
-      if (cap) {
-        const k = Math.min(1, Math.max(0, (desk.time - capAt) / 0.45));
-        const e = 1 - Math.pow(1 - k, 3);
-        cap.style.opacity = String(e);
-        cap.style.transform = `translateY(${(1 - e) * 14}px)`;
-      }
-      desk.draw();
-      return desk.time;
-    },
-  };
-  (window as unknown as Record<string, unknown>).__film = film;
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -431,7 +353,7 @@ function initSandbox() {
     rebuild();
   });
 
-  new IntersectionObserver(([e]) => (e.isIntersecting ? desk.start() : desk.stop())).observe(stage);
+  runWhileVisible(stage, desk);
   addEventListener('resize', () => {
     desk.resize();
     paint(true);

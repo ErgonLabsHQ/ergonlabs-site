@@ -1,0 +1,288 @@
+/* Lab piece "Why motion feels good" (/lab/motion). Its own form: a gallery. No pinned stage; each exhibit is a
+   sheet of graph paper with a curve on it and the thing the curve moves beside it. White sheets on a pale
+   ground, ink black, one cobalt for whatever is moving. Square corners. */
+
+:root {
+  --mo-ground: #eceef2;
+  --mo-sheet: #ffffff;
+  --mo-ink: #111318;
+  --mo-soft: #5a5f6b;
+  --mo-blue: #2340e8;
+}
+
+.mo {
+  background: var(--mo-ground);
+  color: var(--mo-ink);
+}
+.mo-hero {
+  padding: 84px 0 0;
+}
+.mo-hero .chip {
+  background: var(--mo-ink);
+  color: #fff;
+  margin-bottom: 22px;
+}
+.mo-hero h1 {
+  font-size: clamp(42px, 6.2vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  max-width: 12ch;
+}
+.mo-hero .lede {
+  margin-top: 22px;
+  max-width: 50ch;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--mo-soft);
+}
+.mo-wave {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 24vh, 240px);
+  margin-top: 28px;
+}
+
+.mo-gallery {
+  padding: 40px 0 96px;
+}
+.mo-gallery .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.mo-ex {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  background: var(--mo-sheet);
+}
+.mo-txt {
+  padding: 28px 28px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mo-k {
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--mo-blue);
+  margin-bottom: 16px;
+}
+.mo-ex h2 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--mo-ink);
+}
+.mo-ex p {
+  margin-top: 12px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--mo-soft);
+}
+.mo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border-left: 1px solid rgba(17, 19, 24, 0.08);
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.mo-click {
+  cursor: crosshair;
+}
+
+.mo-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 20px;
+}
+.mo-pick button {
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 11px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--mo-soft);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.24);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.mo-pick button[aria-checked='true'] {
+  background: var(--mo-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.mo-presets button:hover {
+  background: var(--mo-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.mo-knob {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--mo-soft);
+}
+.mo-knob b {
+  font: 500 12.5px/1 var(--mono);
+  color: var(--mo-ink);
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.mo-knob input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.mo-knob input::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(17, 19, 24, 0.18);
+}
+.mo-knob input::-moz-range-track {
+  height: 3px;
+  background: rgba(17, 19, 24, 0.18);
+}
+.mo-knob input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  background: var(--mo-blue);
+  border: 0;
+  border-radius: 0;
+}
+.mo-knob input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--mo-blue);
+  border: 0;
+  border-radius: 0;
+}
+.mo-pick button:focus-visible,
+.mo-knob input:focus-visible,
+.mo-bench-canvas:focus-visible {
+  outline: 2px solid var(--mo-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- the bench ---------- */
+.mo-bench {
+  padding: 88px 0 96px;
+  background: var(--mo-ink);
+  color: #fff;
+}
+.mo-bench-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 32px;
+}
+.mo-bench-head h2 {
+  font-size: clamp(30px, 3.4vw, 46px);
+}
+.mo-bench-head .lede {
+  color: #a9adb8;
+}
+.mo-bench-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  background: var(--mo-sheet);
+  color: var(--mo-ink);
+}
+.mo-bench-canvas {
+  min-height: 400px;
+  border-left: 0;
+  touch-action: none;
+}
+.mo-bench-side {
+  padding: 26px 26px 28px;
+  border-left: 1px solid rgba(17, 19, 24, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+.mo-presets {
+  margin-top: 0;
+}
+.mo-code {
+  display: block;
+  margin-top: auto;
+  padding: 16px;
+  background: var(--mo-ground);
+  font: 500 12.5px/1.6 var(--mono);
+  color: var(--mo-ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.mo-bench-side .mo-knob {
+  margin: 22px 0 22px;
+}
+
+.mo-notes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gap);
+}
+.mo-notes .card p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .mo-hero {
+    padding-top: 48px;
+  }
+  .mo-hero .lede {
+    font-size: 16.5px;
+  }
+  .mo-ex,
+  .mo-bench-in,
+  .mo-bench-head,
+  .mo-notes {
+    grid-template-columns: 1fr;
+  }
+  .mo-txt {
+    padding: 22px 20px 20px;
+  }
+  .mo-canvas {
+    min-height: 0;
+    height: 340px;
+    border-left: 0;
+    border-top: 1px solid rgba(17, 19, 24, 0.08);
+  }
+  .mo-bench-canvas {
+    height: 420px;
+    border-top: 0;
+  }
+  .mo-bench-side {
+    border-left: 0;
+    border-top: 1px solid rgba(17, 19, 24, 0.08);
+  }
+  .mo-bench {
+    padding: 64px 0;
+  }
+  .mo-gallery {
+    padding-bottom: 64px;
+  }
+}
+
+/* ---------- film capture (?film) ---------- */
+html.film .nav,
+html.film .closing,
+html.film .foot,
+html.film .cursor {
+  display: none !important;
+}

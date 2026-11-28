@@ -1,0 +1,213 @@
+---
+// Lab piece (design): "Same card, eight fixes". One messy Ergon Trips booking card is fixed one rule at a
+// time as you scroll, marked up like a design critique. Then switches to undo each fix and a handle to wipe
+// between before and after.
+// Specimen: components/lab/Booking.astro. Behaviour: src/lab/polish/page.ts. Styles: styles/lab-polish.css.
+// `?film` shows the stage alone for capture.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import Booking from '../../components/lab/Booking.astro';
+import '../../styles/lab-polish.css';
+
+// The copy as first written, before the humanize pass and the Codex check, is in src/lab/polish/copy.v0.json
+const fixes = [
+  {
+    k: 'Spacing',
+    h: 'Put every gap on one scale.',
+    p: [
+      'The gaps on this card were typed in one at a time, and no two match. Pick a short scale, here 8, 16 and 24, and every gap has to be one of those.',
+      'Things that belong together sit closer than things that don\'t.',
+    ],
+  },
+  {
+    k: 'Alignment',
+    h: 'Give everything one left edge.',
+    p: [
+      'The text on this card starts in five different places, so your eye has to find each line again.',
+      'Line them up and the card reads from top to bottom in one pass.',
+    ],
+  },
+  {
+    k: 'Type',
+    h: 'Three sizes are enough.',
+    p: [
+      'Everything was bold and nearly the same size, so nothing stood out. Use one large size for the name and the price, one for reading and one small one for labels.',
+      'Bold goes on the name, the price and the buttons. Nowhere else.',
+    ],
+  },
+  {
+    k: 'One action',
+    h: 'Decide which button matters.',
+    p: [
+      'Three filled buttons compete for the same click. Booking is why this card exists, so it keeps the fill.',
+      'Saving for later goes quiet. Sharing can live somewhere else.',
+    ],
+  },
+  {
+    k: 'Contrast',
+    h: 'Make the text readable.',
+    p: [
+      'Pale grey on pale grey measured about 2 to 1. The usual minimum for body text is 4.5 to 1 (WCAG level AA).',
+      'A darker grey on a lighter card clears it, and it still reads as the quiet text.',
+    ],
+  },
+  {
+    k: 'Colour',
+    h: 'One accent, used on purpose.',
+    p: [
+      'A blue name, a green price, a red label and a purple button. With that many colours, none of them says "click here".',
+      'Keep one for the action, a pale tint of it for the label, and let everything else be ink.',
+    ],
+  },
+  {
+    k: 'Corners and depth',
+    h: 'Make the corners agree.',
+    p: [
+      'A square card, a pill of a picture and a hard black shadow came from three different ideas.',
+      'Give the card one radius, the things inside it a slightly tighter one, a hairline border and a soft shadow. Now it reads as one object.',
+    ],
+  },
+  {
+    k: 'States',
+    h: 'Show that it responds.',
+    p: [
+      'A button that does nothing when you touch it feels broken. Give it a hover, a press and a focus ring you can see from the keyboard.',
+      'Keep each change short. A fifth of a second is plenty.',
+    ],
+  },
+];
+
+const left = [
+  {
+    h: 'Tidy is not the same as right',
+    p: 'These fixes make a card clear. They don\'t tell you whether a booking card should lead with the price, the dates or the photo. That takes knowing your customers.',
+  },
+  {
+    h: 'Contrast is one part of accessibility',
+    p: 'Passing 4.5 to 1 doesn\'t cover the rest: every control reachable by keyboard, labels a screen reader can speak, touch targets big enough for a thumb.',
+  },
+  {
+    h: 'Real content is messier',
+    p: 'This card has a short city name and three neat lines. Try "Ho Chi Minh City, 14 nights", a missing photo and a sold-out state before calling a design finished.',
+  },
+  {
+    h: 'Rules get you to tidy, not to memorable',
+    p: 'Everything here can be checked with a ruler. What makes a product feel like yours comes after that, and it is harder to write down.',
+  },
+];
+---
+
+<Home
+  title="Same card, eight fixes — Ergon Labs"
+  description="One messy booking card, fixed one design rule at a time as you scroll: spacing, alignment, type, one clear action, contrast, colour, corners and states. Then undo each fix yourself."
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="pl-main">
+    <section class="pl" data-pl data-scrub="0.02,0.13,0.25,0.37,0.48,0.6,0.71,0.83,0.9,0.95,0.995">
+      <div class="pl-stage" data-stage>
+        <div class="pl-in">
+          <ol class="pl-list">
+            <p class="pl-list-h">Eight fixes</p>
+            {fixes.map((f) => <li data-tick>{f.k}</li>)}
+          </ol>
+
+          <div class="pl-mid"><Booking /></div>
+
+          <div class="pl-notes">
+            <article class="pl-note" data-note>
+              <a class="pl-k" href="/lab">Ergon Labs · Design</a>
+              <h1>Same card, eight fixes.</h1>
+              <p>
+                Each fix is a rule you can check with a ruler, on any screen. Scroll, and this booking card gets
+                them one at a time.
+              </p>
+            </article>
+            {
+              fixes.map((f, i) => (
+                <article class="pl-note" data-note>
+                  <span class="pl-k">
+                    {i + 1} · {f.k}
+                  </span>
+                  <h2>{f.h}</h2>
+                  {f.p.map((t) => <p>{t}</p>)}
+                </article>
+              ))
+            }
+          </div>
+        </div>
+        <canvas class="pl-lines" data-lines aria-hidden="true"></canvas>
+        <svg class="pl-cursor" data-cursor viewBox="0 0 18 22" aria-hidden="true">
+          <path d="M1 1v17l4.6-4.2 3 7 2.6-1.1-3-6.9H15z" fill="#1c1c1c" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"></path>
+        </svg>
+        <i class="pl-rail" aria-hidden="true"><i data-rail></i></i>
+      </div>
+    </section>
+
+    <section class="pl-box" id="sandbox" data-sandbox>
+      <div class="wrap">
+        <div class="pl-box-head">
+          <h2>Now undo them.</h2>
+          <p class="lede">
+            Switch any fix off and see what it was doing for the card. Drag the pink handle to compare with where
+            we started.
+          </p>
+        </div>
+        <div class="pl-bench">
+          <div class="pl-switches" role="group" aria-label="Fixes">
+            {
+              fixes.map((f) => (
+                <button type="button" role="switch" aria-checked="true" data-fix>
+                  {f.k}
+                  <i />
+                </button>
+              ))
+            }
+            <button type="button" class="pl-all" data-fix-all>All off, or all on</button>
+          </div>
+          <div class="pl-wipe" data-wipe>
+            <div class="pl-side pl-after" data-after>
+              <span class="pl-tag">Now</span>
+              <Booking />
+            </div>
+            <div class="pl-side pl-before" data-before aria-hidden="true">
+              <span class="pl-tag">Where it started</span>
+              <Booking />
+            </div>
+            <button type="button" class="pl-handle" data-handle role="slider" aria-label="Compare before and after" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50"></button>
+          </div>
+        </div>
+        <p class="pl-fine">The marks in the story are measured from the card itself: its real gaps, type sizes and colours. Nothing on them is typed in.</p>
+      </div>
+    </section>
+
+    <section class="sec alt pl-left">
+      <div class="wrap">
+        <div class="head">
+          <h2>What this leaves out</h2>
+          <p class="lede">Eight rules won't design a product. These are the parts they don't reach.</p>
+        </div>
+        <div class="pl-cards">
+          {
+            left.map((n) => (
+              <div class="card">
+                <h3>{n.h}</h3>
+                <p>{n.p}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Closing />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import '../../lab/polish/page.ts';
+</script>

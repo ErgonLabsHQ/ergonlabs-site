@@ -2,7 +2,7 @@
 // Layout for the live homepage: Geist type, the home stylesheet, the custom cursor and the page behaviour
 // (reveals, split headings, scroll-driven sections, demo data, form). Also carries the search and share metadata:
 // canonical URL, Open Graph / Twitter cards and JSON-LD (Organization + WebSite on every page, plus any
-// page-specific `schema` passed in).
+// page-specific `schema` passed in). A page can bring its own share image and a published date (Lab pieces do).
 import { brand } from '../nuvareth';
 import Cursor from '../components/home/Cursor.astro';
 import Behaviour from '../components/home/Behaviour.astro';
@@ -14,12 +14,19 @@ interface Props {
   /** extra JSON-LD nodes for this page (FAQPage, Person, ...) */
   schema?: Record<string, unknown>[];
   noindex?: boolean;
+  /** share image for this page (site path, e.g. /lab/agent-loop.png); the site's own card when left out */
+  image?: string;
+  imageAlt?: string;
+  /** ISO date: marks the page as an article published then */
+  published?: string;
 }
-const { title = `${brand.name} — ${brand.headline}`, description = brand.intro, schema = [], noindex = false } = Astro.props;
+const { title = `${brand.name} — ${brand.headline}`, description = brand.intro, schema = [], noindex = false, image, imageAlt, published } = Astro.props;
 
 const origin = Astro.site?.origin ?? 'https://www.ergonlabs.studio';
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', origin).href;
-const ogImage = `${origin}/og.png`;
+const siteImage = `${origin}/og.png`;
+const ogImage = image ? `${origin}${image}` : siteImage;
+const ogAlt = imageAlt ?? `${brand.name}: an AI and engineering partner for scale-ups and enterprise products`;
 
 const orgId = `${origin}/#organization`;
 const graph = [
@@ -29,7 +36,7 @@ const graph = [
     name: brand.name,
     url: `${origin}/`,
     logo: `${origin}/owl-logo.png`,
-    image: ogImage,
+    image: siteImage,
     description: brand.intro,
     email: brand.email,
     slogan: 'An AI and engineering partner for scale-ups and enterprise products.',
@@ -75,18 +82,20 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta property="og:site_name" content={brand.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published} />}
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${brand.name}: an AI and engineering partner for scale-ups and enterprise products`} />
+    <meta property="og:image:width" content={image ? '1600' : '1200'} />
+    <meta property="og:image:height" content={image ? '1040' : '630'} />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@ErgonLabsHQ" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" type="image/svg+xml" href="/owl-icon.svg" />
     <link rel="apple-touch-icon" href="/owl-logo.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />

@@ -1,0 +1,350 @@
+---
+// Lab piece (design): "Same screen, eight fixes". A messy Ergon Trips search results screen gets eight fixes.
+// The visitor does each one (a slider, a question, a click on the screen itself) and the page checks it;
+// scrolling past a fix does it for them. Then a timed test, switches with a before/after wipe, a checklist to
+// copy, and what the rules leave out.
+// Specimen: components/lab/TripScreen.astro. Behaviour: src/lab/polish/page.ts. Styles: styles/lab-polish.css.
+// `?film` shows the stage alone for capture.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import TripScreen from '../../components/lab/TripScreen.astro';
+import '../../styles/lab-polish.css';
+
+// The copy as first written (when this page was one card and no tasks) is in src/lab/polish/copy.v0.txt
+const fixes = [
+  {
+    k: 'Spacing',
+    h: 'Put every gap on one scale.',
+    p: 'The gaps on this screen were typed in one at a time, and no two match. Pick a short scale, here multiples of 4, and every gap has to be one of them.',
+    rule: 'Every gap comes from one short scale. Things that belong together sit closer.',
+  },
+  {
+    k: 'Alignment',
+    h: 'Give the text one left edge.',
+    p: 'The text here starts in a different place on nearly every line, so your eye has to find each one again.',
+    rule: 'Text in a block shares one left edge. Numbers you compare share a right one.',
+  },
+  {
+    k: 'Type',
+    h: 'Three sizes are enough.',
+    p: 'Everything is bold and nearly the same size, so nothing stands out. You get one large size. Spend it on what people look for first.',
+    rule: 'One large size, one for reading, one small. Bold only where it is needed.',
+  },
+  {
+    k: 'One action',
+    h: 'Decide which button matters.',
+    p: 'Each result has three filled buttons fighting for the same click. Only one of them is the main thing to do here.',
+    rule: 'One filled button for the main action. The rest go quiet or move out.',
+  },
+  {
+    k: 'Contrast',
+    h: 'Make the text readable.',
+    p: 'Pale grey on pale grey is hard to read. The usual minimum for body text is 4.5 to 1 (WCAG level AA). The pink numbers are measured as you drag.',
+    rule: 'Body text measures at least 4.5 to 1 against what is behind it.',
+  },
+  {
+    k: 'Colour',
+    h: 'One accent, used on purpose.',
+    p: 'A purple logo, blue names, green prices, a red label. With that many colours, the button that matters has nothing left to stand out with. Pick one to keep.',
+    rule: 'One accent, for the thing you want pressed. The rest is ink.',
+  },
+  {
+    k: 'Corners and depth',
+    h: 'Make the corners agree.',
+    p: 'A square screen, pill-shaped pictures and a hard black shadow came from three different ideas. Choose one radius and everything inside follows it, a little tighter each level down.',
+    rule: 'One corner radius, tighter on the things inside. A hairline and a soft shadow.',
+  },
+  {
+    k: 'States',
+    h: 'Show that it responds.',
+    p: "A button that doesn't react when you touch it feels broken. Hover over Book now on the first result and see for yourself.",
+    rule: 'Buttons show a hover, a press and keyboard focus. Keep each change under a fifth of a second.',
+  },
+];
+
+const left = [
+  {
+    h: 'Tidy is not the same as right',
+    p: "These fixes make a screen clear. They don't tell you whether results should lead with the price, the dates or the photo. That takes knowing your customers.",
+  },
+  {
+    h: 'Contrast is one part of accessibility',
+    p: "Passing 4.5 to 1 doesn't cover the rest: every control reachable by keyboard, labels a screen reader can speak, targets big enough for a thumb.",
+  },
+  {
+    h: 'Real content is messier',
+    p: 'These trips have short names and neat lists. Try "Ho Chi Minh City, 14 nights", a missing photo and a sold-out result before calling a design finished.',
+  },
+  {
+    h: 'The rules pull against each other',
+    p: 'More space, larger type and one clear button all want the same room. On a small screen something has to give, and what gives depends on what the screen is for.',
+  },
+];
+// search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
+import { pieces as labPieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+const piece = labPieces.find((p) => p.href === '/lab/ugly-to-polished')!;
+const schema = pieceSchema('/lab/ugly-to-polished', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['User interface design', 'Visual hierarchy', 'Colour contrast', 'Design systems'],
+  teaches: [
+    'Put every gap on one short spacing scale, so related things sit closer together.',
+    'Give the text in a block one left edge, and numbers you compare one right edge.',
+    'Use one large type size, one for reading and one small, with bold only where it is needed.',
+    'Give the main action the one filled button and make the others quieter.',
+    'Body text should measure at least 4.5 to 1 contrast against its background (WCAG level AA).',
+    'Use one accent colour, one family of corner radii, and visible hover, press and focus states.',
+  ],
+});
+---
+
+<Home
+  title="Same screen, eight fixes: UI design rules you can check — Ergon Labs"
+  description="Fix a messy booking screen yourself, one UI design rule at a time: spacing, alignment, type, contrast, colour, corners and states. Then time both versions."
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="pl-main">
+    <section class="pl" data-pl data-scrub="0.02,0.11,0.23,0.35,0.47,0.58,0.7,0.82,0.93,0.995">
+      <div class="pl-stage" data-stage>
+        <div class="pl-in">
+          <ol class="pl-list" aria-label="The eight fixes">
+            {fixes.map((f) => <li data-tick>{f.k}</li>)}
+          </ol>
+
+          <div class="pl-notes">
+            <article class="pl-note" data-note>
+              <a class="pl-k" href="/lab">Ergon Labs · Design</a>
+              <h1>Same screen, eight fixes.</h1>
+              <p>
+                This booking screen has eight things wrong with it. You're going to fix them, one at a time. Each
+                fix is a rule you can check on any screen.
+              </p>
+              <p>Scroll to start. If you'd rather watch, keep scrolling and each fix does itself.</p>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">1 · {fixes[0].k}</span>
+              <h2>{fixes[0].h}</h2>
+              <p>{fixes[0].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">Drag until the pink numbers are all multiples of 4.</p>
+                <input class="pl-range" type="range" min="0" max="100" value="0" aria-label="Spacing" data-task="spacing" />
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="0">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">2 · {fixes[1].k}</span>
+              <h2>{fixes[1].h}</h2>
+              <p>{fixes[1].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">Where should the text in a result line up?</p>
+                <div class="pl-opts" data-task="align">
+                  <button type="button" data-why="Centred lines all start somewhere different. That is the problem we have now.">Centred</button>
+                  <button type="button" data-ok>On one left edge</button>
+                  <button type="button" data-why="Then every line picks its own spot. You need one starting edge.">Wherever looks best</button>
+                </div>
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="1">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">3 · {fixes[2].k}</span>
+              <h2>{fixes[2].h}</h2>
+              <p>{fixes[2].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">On the screen, click something in a result that deserves the large size.</p>
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="2">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">4 · {fixes[3].k}</span>
+              <h2>{fixes[3].h}</h2>
+              <p>{fixes[3].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">On the screen, click the button that should stay filled.</p>
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="3">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">5 · {fixes[4].k}</span>
+              <h2>{fixes[4].h}</h2>
+              <p>{fixes[4].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">Darken the text until it passes.</p>
+                <input class="pl-range" type="range" min="0" max="100" value="0" aria-label="Text darkness" data-task="contrast" />
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="4">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">6 · {fixes[5].k}</span>
+              <h2>{fixes[5].h}</h2>
+              <p>{fixes[5].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">Choose the accent. Any of these works, as long as it is the only one.</p>
+                <div class="pl-opts" data-task="colour">
+                  <button type="button" class="pl-sw" style="--sw: #c9431c" value="#c9431c" aria-label="Rust" aria-pressed="false"></button>
+                  <button type="button" class="pl-sw" style="--sw: #1a55d9" value="#1a55d9" aria-label="Blue" aria-pressed="false"></button>
+                  <button type="button" class="pl-sw" style="--sw: #12803a" value="#12803a" aria-label="Green" aria-pressed="false"></button>
+                  <button type="button" class="pl-sw" style="--sw: #6d32d6" value="#6d32d6" aria-label="Purple" aria-pressed="false"></button>
+                </div>
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="5">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">7 · {fixes[6].k}</span>
+              <h2>{fixes[6].h}</h2>
+              <p>{fixes[6].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">Set the radius. Square is allowed.</p>
+                <input class="pl-range" type="range" min="0" max="24" value="14" aria-label="Corner radius" data-task="corners" />
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="6">Do it for me</button>
+              </div>
+            </article>
+
+            <article class="pl-note" data-note>
+              <span class="pl-k">8 · {fixes[7].k}</span>
+              <h2>{fixes[7].h}</h2>
+              <p>{fixes[7].p}</p>
+              <div class="pl-task">
+                <p class="pl-ask">Then switch its states on and try again.</p>
+                <div class="pl-opts">
+                  <button type="button" data-task="states">Switch states on</button>
+                </div>
+                <p class="pl-say" data-say aria-live="polite"></p>
+                <button type="button" class="pl-skip" data-skip="7">Do it for me</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="pl-mid" data-mid data-live><TripScreen /></div>
+        </div>
+        <canvas class="pl-lines" data-lines aria-hidden="true"></canvas>
+        <i class="pl-rail" aria-hidden="true"><i data-rail></i></i>
+      </div>
+    </section>
+
+    <section class="pl-test" id="test" data-test>
+      <div class="wrap">
+        <div class="pl-two">
+          <h2>Does it matter? Time yourself.</h2>
+          <p class="lede">
+            Four rounds. Each time, click the cheapest trip as fast as you can. Two rounds use the messy screen
+            and two use the tidy one.
+          </p>
+        </div>
+        <div class="pl-run">
+          <div>
+            <div class="pl-score" data-test-out><b>Find the cheapest trip.</b>The prices and the order change every round.</div>
+            <button type="button" class="pl-start" data-test-start>Start</button>
+          </div>
+          <div class="pl-arena idle" data-arena>
+            <TripScreen bare />
+            <span class="pl-ready">Ready</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pl-box" id="sandbox" data-sandbox>
+      <div class="wrap">
+        <div class="pl-two">
+          <h2>Now undo them.</h2>
+          <p class="lede">
+            Switch any fix off and see what it was doing. Drag the pink handle to compare with where the screen
+            started. Your accent and your corners are still on it.
+          </p>
+        </div>
+        <div class="pl-bench">
+          <div class="pl-switches" role="group" aria-label="Fixes">
+            {
+              fixes.map((f) => (
+                <button type="button" role="switch" aria-checked="true" data-fix>
+                  {f.k}
+                  <i />
+                </button>
+              ))
+            }
+            <button type="button" class="pl-all" data-fix-all>All off, or all on</button>
+          </div>
+          <div class="pl-wipe" data-wipe>
+            <div class="pl-side pl-after" data-after data-live>
+              <span class="pl-tag">Now</span>
+              <TripScreen />
+            </div>
+            <div class="pl-side pl-before" data-before aria-hidden="true">
+              <span class="pl-tag">Where it started</span>
+              <TripScreen />
+            </div>
+            <button type="button" class="pl-handle" data-handle role="slider" aria-label="Compare before and after" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50"></button>
+          </div>
+        </div>
+        <p class="pl-fine">The marks in the story are measured from the screen itself: its real gaps, type sizes and colours. The numbers are live measurements.</p>
+      </div>
+    </section>
+
+    <section class="pl-sheet" id="checklist">
+      <div class="wrap">
+        <div class="pl-two">
+          <h2>Take these eight rules with you.</h2>
+          <p class="lede">Hold your own screen up against these, one line at a time.</p>
+        </div>
+        <ol class="pl-rules">
+          {
+            fixes.map((f) => (
+              <li data-rule>
+                <b>{f.k}.</b>
+                <span>{f.rule}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <button type="button" class="pl-copy" data-copy>Copy the checklist</button>
+      </div>
+    </section>
+
+    <section class="sec alt pl-left">
+      <div class="wrap">
+        <div class="head">
+          <h2>Once the eight are done</h2>
+          <p class="lede">Four things to look at next.</p>
+        </div>
+        <div class="pl-cards">
+          {
+            left.map((n) => (
+              <div class="card">
+                <h3>{n.h}</h3>
+                <p>{n.p}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Closing />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import '../../lab/polish/page.ts';
+</script>

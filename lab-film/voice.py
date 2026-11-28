@@ -1,9 +1,9 @@
 """Draft narration for a lab film.
 
-Reads the timeline (src/lab/desk/film.json), makes one Edge TTS clip per line, measures each clip and writes
+Reads the piece's timeline (src/lab/<scene>/film.json, looked up in pieces.json), makes one Edge TTS clip per line, measures each clip and writes
 the narration track plus the line start times the capture script needs.
 
-    python lab-film/voice.py <work_dir>
+    python lab-film/voice.py <slug> <work_dir>        (slug = the page under /lab, e.g. context-window)
 
 Edge TTS is a draft voice only. Replace narration.wav with a recorded or licensed voice before posting, and
 keep timings.json in step with it (same format: {"starts": [...], "duration": seconds}).
@@ -17,7 +17,8 @@ from pathlib import Path
 import edge_tts
 
 ROOT = Path(__file__).resolve().parent.parent
-FILM = json.loads((ROOT / 'src/lab/desk/film.json').read_text(encoding='utf-8'))
+SCENES = json.loads((Path(__file__).resolve().parent / 'pieces.json').read_text(encoding='utf-8'))
+FILM: dict = {}
 LEAD = 0.6  # silence before the first line
 
 
@@ -29,7 +30,10 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 
-async def main(work: Path) -> None:
+async def main(slug: str, work: Path) -> None:
+    if slug not in SCENES:
+        sys.exit(f'unknown lab piece "{slug}". Known: {", ".join(SCENES)}')
+    FILM.update(json.loads((ROOT / 'src/lab' / SCENES[slug] / 'film.json').read_text(encoding='utf-8')))
     work.mkdir(parents=True, exist_ok=True)
     clips = []
     for i, line in enumerate(FILM['lines']):
@@ -68,4 +72,6 @@ async def main(work: Path) -> None:
 
 
 if __name__ == '__main__':
-    asyncio.run(main(Path(sys.argv[1])))
+    if len(sys.argv) != 3:
+        sys.exit('usage: python lab-film/voice.py <slug> <work_dir>')
+    asyncio.run(main(sys.argv[1], Path(sys.argv[2])))

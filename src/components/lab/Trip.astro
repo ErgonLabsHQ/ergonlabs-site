@@ -1,0 +1,35 @@
+---
+// One search result in the "ugly to polished" specimen: a trip as a row (picture, details, price and buttons).
+// Every measurement and colour is a blend driven by --f1 .. --f8 (styles/lab-polish.css). The data-role
+// attributes let the page tell which part a visitor clicked.
+interface Props {
+  place: string;
+  nights: number;
+  meta: string;
+  perks: string[];
+  price: string;
+  v: number;
+  badge?: string;
+}
+const { place, nights, meta, perks, price, v, badge = 'Free cancellation' } = Astro.props;
+---
+
+<article class="pc" data-pc data-v={v}>
+  <div class="pc-img" data-role="img" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="pc-info">
+    <span class="pc-badge" data-role="badge">{badge}</span>
+    <h3 class="pc-title" data-role="title">{place}, {nights} nights</h3>
+    <p class="pc-meta" data-role="meta">{meta}</p>
+    <ul class="pc-list" data-role="list">
+      {perks.map((p) => <li>{p}</li>)}
+    </ul>
+  </div>
+  <div class="pc-buy">
+    <p class="pc-price" data-role="price"><b data-price>{price}</b><span>per person</span></p>
+    <div class="pc-acts">
+      <span class="pc-btn b3" data-role="b3">Share</span>
+      <span class="pc-btn b2" data-role="b2">Save</span>
+      <span class="pc-btn b1" data-role="b1">Book now</span>
+    </div>
+  </div>
+</article>

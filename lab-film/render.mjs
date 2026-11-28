@@ -3,26 +3,28 @@
 //
 //   npm run dev                                   (in another terminal)
 //   python lab-film/voice.py <work_dir>           (narration.wav + timings.json)
-//   node lab-film/render.mjs <work_dir> <out.mp4> [wide|tall] [seconds]
+//   node lab-film/render.mjs <slug> <work_dir> <out.mp4> [wide|tall] [seconds]
 //
+// <slug> is the page under /lab (context-window, agent-loop, ...; the list is in lab-film/pieces.mjs).
 // wide = 1920x1080, tall = 1080x1920. `seconds` cuts the capture short for a quick look.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { filmPath } from './pieces.mjs';
 
-const [work, out, format = 'wide', limit] = process.argv.slice(2);
-if (!work || !out) {
-  console.error('usage: node lab-film/render.mjs <work_dir> <out.mp4> [wide|tall] [seconds]');
+const [slug, work, out, format = 'wide', limit] = process.argv.slice(2);
+if (!slug || !work || !out) {
+  console.error('usage: node lab-film/render.mjs <slug> <work_dir> <out.mp4> [wide|tall] [seconds]');
   process.exit(1);
 }
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const film = JSON.parse(readFileSync(join(root, 'src/lab/desk/film.json'), 'utf8'));
+const film = JSON.parse(readFileSync(filmPath(root, slug), 'utf8'));
 const timings = JSON.parse(readFileSync(join(work, 'timings.json'), 'utf8'));
 const FPS = 30;
 const view = format === 'tall' ? { width: 540, height: 960, deviceScaleFactor: 2 } : { width: 1280, height: 720, deviceScaleFactor: 1.5 };
-const url = process.env.LAB_URL ?? 'http://localhost:4321/lab/context-window?film';
+const url = process.env.LAB_URL ?? `http://localhost:4321/lab/${slug}?film`;
 const chrome = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const seconds = limit ? Math.min(+limit, timings.duration) : timings.duration;
 const frames = Math.round(seconds * FPS);

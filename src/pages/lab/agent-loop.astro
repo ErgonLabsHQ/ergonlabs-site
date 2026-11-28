@@ -1,0 +1,282 @@
+---
+// Lab piece: "An AI agent is a loop". One refund request followed round the loop: the model writes a tool
+// call, the app runs it, the result goes back in, and it all goes round again until the model answers.
+// Scene code: src/lab/loop (agent.ts = the loop itself, ring.ts = the spiral, page.ts = this page). The story is
+// scrubbed by the scroll: the section is tall, the stage is pinned, and the captions swap in place.
+// The sandbox frame and the notes use the shared classes in styles/lab.css.
+// `?film` hides the page furniture so the same scene can be captured for video.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import '../../styles/lab.css';
+import '../../styles/lab-loop.css';
+import { build } from '../../lab/loop/agent';
+
+// the numbers in the copy come from the same run the page plays, so they cannot drift apart
+const whole = build({}, 99);
+const calls = whole.laps;
+const read = whole.read;
+const size = whole.size();
+
+// The copy as first written, before the humanize pass and the Codex check, is in src/lab/loop/copy.v0.json
+const steps = [
+  {
+    id: 's1',
+    chip: 'The request',
+    h: 'A customer wants their money back.',
+    p: [
+      "The app builds one request for the model: its instructions, a description of the three tools it may ask for, and the customer's message.",
+      "That's all the model has. It can't see the booking system.",
+    ],
+  },
+  {
+    id: 's2',
+    chip: 'Text out',
+    h: 'The model can only write text.',
+    p: [
+      "So it doesn't look anything up. It writes one line in a format the app told it to use: the name of a tool and the details to pass in.",
+      'The amber stretch of the line is that request. Nothing has happened yet.',
+    ],
+  },
+  {
+    id: 's3',
+    chip: 'The app runs it',
+    h: 'Your code does the work.',
+    p: [
+      'The app spots the tool call, runs the real function and gets the booking back. The model never touched your database.',
+      'Which tools exist, and what each one is allowed to do, is decided in code you wrote.',
+    ],
+  },
+  {
+    id: 's4',
+    chip: 'Back in',
+    h: 'The result joins the conversation.',
+    p: [
+      'The app adds what the tool returned and sends everything to the model again. It reads from the top, and this time the booking is there.',
+      "That's one lap.",
+    ],
+  },
+  {
+    id: 's5',
+    chip: 'Again',
+    h: 'Then it goes round again.',
+    p: [
+      'Second lap: check the refund rules. Third: send the money. Each lap is a separate model call, and each one reads the whole conversation again.',
+      "Later laps cost more than early ones, because there's more to read every time. That's why each lap sits further out.",
+    ],
+  },
+  {
+    id: 's6',
+    chip: 'Stop',
+    h: 'It stops when the model writes an answer.',
+    p: [
+      'No tool call this time, so the app has nothing to run. It shows the reply to the customer.',
+      `That took ${calls} model calls and ${read} tokens of reading, for a conversation that ends ${size} tokens long. Nobody told the model it was finished. It chose to answer, and the app took that as the end.`,
+    ],
+  },
+  {
+    id: 's7',
+    chip: 'A tool fails',
+    h: 'An error is just more text.',
+    p: [
+      'The policy service times out. The app passes the error back like any other result. The model reads it and tries again.',
+      'Hide the error and the model may guess. A guess about refund rules sounds just as sure as a fact.',
+    ],
+  },
+  {
+    id: 's8',
+    chip: 'Limits',
+    h: 'The guard rails are your code.',
+    p: [
+      "Sending money isn't something to leave to a model's judgement, so the app holds that one call until a person says yes.",
+      "It also caps the number of laps. A model that keeps retrying might never stop, and you pay for every lap.",
+    ],
+  },
+];
+
+const left = [
+  {
+    id: 'n1',
+    h: 'Real models ask for several tools at once',
+    p: 'Many models can request more than one tool in a single turn, and the app can run the independent ones side by side. Ours asks for one at a time so you can follow it.',
+  },
+  {
+    id: 'n2',
+    h: 'Our model is a script',
+    p: "The model on this page follows fixed rules and gives up after a tool fails twice. A real one might retry more, pick the wrong tool or make up a booking number. That's what the cap and the checks are for.",
+  },
+  {
+    id: 'n3',
+    h: 'Tool results can carry instructions',
+    p: 'Whatever a tool returns goes to the model as input. If a web page or an email in a result says "ignore your rules", some models will. Treat tool output as untrusted.',
+  },
+  {
+    id: 'n4',
+    h: 'The bill grows with every lap',
+    p: 'Each call reads the conversation again. If you keep every result, twenty laps cost a lot more than twenty times the first one. Caching the part that never changes and trimming old results both help.',
+  },
+];
+// search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
+import { pieces as labPieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+const piece = labPieces.find((p) => p.href === '/lab/agent-loop')!;
+const schema = pieceSchema('/lab/agent-loop', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['AI agents', 'Tool calling', 'Large language models', 'Human in the loop'],
+  teaches: [
+    'An AI agent is a model in a loop: it writes a tool call, the app runs the tool, and the result is added to the conversation before the model is called again.',
+    'The model only writes text. The app decides which tools exist and runs them.',
+    'Each lap is a separate model call that re-reads the whole conversation, so later laps cost more.',
+    'The loop ends when the model writes an answer instead of a tool call, which is why apps add a step cap.',
+    'A tool error should be passed back to the model as a result, and risky actions such as refunds can wait for a person to approve.',
+  ],
+});
+---
+
+<Home
+  title="An AI agent is a loop: how AI agents work — Ergon Labs"
+  description="How an AI agent works, shown on one refund request: the model asks for a tool, the app runs it, the result goes back in, and it goes round again."
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="cw-main">
+    <section class="rg dk" data-rg data-scrub="0.03,0.132,0.221,0.311,0.401,0.5,0.59,0.69,0.76,0.835,0.92,0.985">
+      <div class="rg-stage" data-stage>
+        <canvas class="rg-canvas" data-canvas aria-hidden="true"></canvas>
+
+        <!-- the readout in the middle of the spiral -->
+        <div class="rg-mid" data-mid aria-hidden="true">
+          <span>Tokens read</span>
+          <b data-read>0</b>
+          <div class="rg-pips" data-pips></div>
+          <span>Model calls</span>
+        </div>
+
+        <div class="rg-caps">
+          <article class="rg-cap rg-first" data-part>
+            <a class="chip" href="/lab">Ergon Labs</a>
+            <h1>An AI agent is a loop.</h1>
+            <p class="lede">
+              A model can only write text. Put it in a loop with a few tools and it can get things done. Scroll to
+              take one refund request all the way round.
+            </p>
+            <p class="cw-hint"><span></span>Scroll, or <a href="#sandbox">go to the sandbox</a></p>
+          </article>
+          {
+            steps.map((s) => (
+              <article class="rg-cap" data-part>
+                <span class="chip">{s.chip}</span>
+                <h2>{s.h}</h2>
+                {s.p.map((t) => <p>{t}</p>)}
+              </article>
+            ))
+          }
+        </div>
+
+        <div class="rg-side" aria-hidden="true">
+          <p class="rg-side-h">What the model is sent</p>
+          <ol class="rg-tape" data-tape></ol>
+        </div>
+
+        <div class="cw-bubble" data-bubble hidden><p data-bubble-text></p></div>
+        <i class="rg-rail" aria-hidden="true"><i data-rail></i></i>
+        <!-- film capture only (?film): the line being spoken -->
+        <div class="cw-cap" data-cap aria-hidden="true">
+          <span class="chip" data-cap-chip hidden></span>
+          <p class="cw-cap-h" data-cap-h></p>
+          <p class="cw-cap-sub" data-cap-sub hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-box dk" id="sandbox" data-sandbox>
+      <div class="wrap">
+        <div class="cw-box-head">
+          <h2>Now break it.</h2>
+          <p class="lede">
+            Same refund, your rules. Take a tool down, lower the cap or put a person in front of the money, then
+            step through and see what the loop does.
+          </p>
+        </div>
+
+        <div class="cw-controls">
+          <div class="cw-modes" role="radiogroup" aria-label="Break a tool">
+            <span>Break a tool</span>
+            <button type="button" role="radio" aria-checked="true" data-sb-broken="">None</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-broken="find_booking">Bookings</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-broken="refund_policy">Policy</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-broken="issue_refund">Refunds</button>
+          </div>
+          <div class="cw-modes lp-once" role="radiogroup" aria-label="How it breaks">
+            <button type="button" role="radio" aria-checked="true" data-sb-once="yes">Fails once</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-once="no">Stays down</button>
+          </div>
+          <label class="cw-range">
+            <span>Step cap <b data-sb-cap-out>6</b> calls</span>
+            <input type="range" min="2" max="8" step="1" value="6" data-sb-cap />
+          </label>
+          <div class="cw-modes">
+            <button type="button" role="switch" aria-checked="false" data-sb-ask>Ask a person before refunding</button>
+          </div>
+          <button type="button" class="cw-reset" data-sb-reset>Start over</button>
+        </div>
+
+        <div class="cw-lab">
+          <div class="cw-chat">
+            <ol class="rg-tape rg-tape-box" data-sb-log aria-live="polite"></ol>
+            <div class="cw-quick lp-go">
+              <button type="button" data-sb-step>Next step</button>
+              <button type="button" data-sb-run>Run to the end</button>
+            </div>
+            <div class="cw-quick lp-gate">
+              <button type="button" data-sb-approve="yes">Approve the refund</button>
+              <button type="button" data-sb-approve="no">Decline</button>
+            </div>
+          </div>
+          <div class="cw-stage cw-stage-box" data-sb-stage>
+            <canvas class="rg-canvas" data-sb-canvas aria-hidden="true"></canvas>
+            <div class="rg-mid" data-sb-mid aria-hidden="true">
+              <span>Tokens read</span>
+              <b data-sb-read>0</b>
+              <div class="rg-pips" data-sb-pips></div>
+              <span>Model calls</span>
+            </div>
+            <div class="cw-bubble" data-sb-bubble hidden><p data-sb-bubble-text></p></div>
+          </div>
+        </div>
+        <p class="cw-fine">No language model runs on this page. The model here follows fixed rules. The app code around it is the part worth watching, and it works the same way around a real one.</p>
+      </div>
+    </section>
+
+    <section class="sec alt cw-left">
+      <div class="wrap">
+        <div class="head">
+          <h2>How a real agent differs</h2>
+          <p class="lede">We kept this one simple so you can follow it. Four things change in a real product.</p>
+        </div>
+        <div class="cw-notes">
+          {
+            left.map((n) => (
+              <div class="card">
+                <h3>{n.h}</h3>
+                <p>{n.p}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Closing />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import '../../lab/loop/page.ts';
+</script>

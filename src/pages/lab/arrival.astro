@@ -1,0 +1,94 @@
+---
+// The way in to the design guides. The page opens with speed streaks and a black hole, bursts open from the
+// middle and lands on a dark isometric field in space that lives behind the whole page (the home page's
+// pillar field, turned dark); the guides sit on top of it as cards.
+// (User, 2026-11-29: keep the entrance, but open onto design guides, not an explanation of the black hole.)
+// Scene code: src/lab/arrival (fx.ts = the drawing pieces, world.ts = the entrance and the field,
+// page.ts = this page). Styles: styles/lab-arrival.css. `?film` shows the scene alone for capture.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import '../../styles/lab-arrival.css';
+
+import { pieces } from '../../lab/pieces';
+
+// the design guides this page is the way in to: every Design piece except this page itself, oldest first
+const guides = pieces.filter((p) => p.topic === 'Design' && p.href !== '/lab/arrival').reverse();
+// search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
+import { pieces as labPieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+const piece = labPieces.find((p) => p.href === '/lab/arrival')!;
+const schema = pieceSchema('/lab/arrival', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['User interface design', 'Interface animation', 'Design guides'],
+  teaches: [
+    'Where to find Ergon Labs interactive design guides on UI design rules and interface motion.',
+  ],
+});
+---
+
+<Home
+  title="Design, taken apart: interactive design guides — Ergon Labs"
+  description="Interactive design guides from Ergon Labs: a messy screen you fix rule by rule, and why motion feels good. They run in your browser."
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
+>
+  <canvas class="ar-garden" data-garden aria-hidden="true"></canvas>
+  <canvas class="ar-over" data-over aria-hidden="true" hidden></canvas>
+
+  <Nav current="/lab" banner={false} />
+
+  <main class="ar-main dk" data-arrival data-scrub="0,0.3,0.55,0.8,1" data-scrub-wait="6500">
+    <section class="ar-hero">
+      <div class="wrap">
+        <div class="ar-title">
+          <a class="chip" href="/lab">Ergon Labs · Design</a>
+          <h1>Design, taken apart.</h1>
+          <p class="lede">
+            Short guides to how good interfaces get made. Each one runs in your browser, on something you can
+            change yourself.
+          </p>
+          <div class="ar-acts">
+            <a class="btn" href="#guides">See the guides</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ar-guides" id="guides">
+      <div class="wrap">
+        {
+          guides.map((g, i) => (
+            <a class:list={['ar-card', 'ar-guide', { 'ar-right': i % 2 === 1 }]} href={g.href}>
+              <div class="ar-shot">
+                <img src={g.image} alt={g.alt} loading="lazy" width="1600" height="1040" />
+              </div>
+              <div class="ar-txt">
+                <span class="ar-n">
+                  Guide {i + 1} · {g.minutes} min
+                </span>
+                <h2>{g.title}</h2>
+                <p>{g.blurb}</p>
+                <span class="ar-go">
+                  Open the guide
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.75 9h9M9 14.25 14.25 9 9 3.75" /></svg>
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <div class="ar-end">
+    <Closing />
+    <Footer />
+  </div>
+</Home>
+
+<script>
+  import '../../lab/arrival/page.ts';
+</script>

@@ -94,11 +94,28 @@ const left = [
     p: 'Some apps drop the oldest turns, some summarise, some end the chat. If you are building one, this choice is yours and it should be tested.',
   },
 ];
+// search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
+import { pieces as labPieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+const piece = labPieces.find((p) => p.href === '/lab/context-window')!;
+const schema = pieceSchema('/lab/context-window', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['Context window', 'Large language models', 'Tokens', 'Chatbot memory'],
+  teaches: [
+    'A language model keeps nothing between turns: the app re-sends the whole conversation every time.',
+    'One request can only hold a limited number of tokens, called the context window.',
+    'When a chat no longer fits, the app decides what to leave out, usually the oldest turns.',
+    'Apps keep important facts by pinning a note, summarising old turns, or storing turns and fetching the relevant ones back.',
+  ],
+});
 ---
 
 <Home
-  title="Why the AI forgot what you said — Ergon Labs"
+  title="Why the AI forgot what you said: the context window — Ergon Labs"
   description="An interactive explanation of the context window: how a chat fills it, what gets dropped, and the three ways apps keep the important parts."
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
 >
   <Nav current="/lab" banner={false} />
 
@@ -214,8 +231,8 @@ const left = [
     <section class="sec alt cw-left">
       <div class="wrap">
         <div class="head">
-          <h2>What this picture leaves out</h2>
-          <p class="lede">A simple model of a real mechanism. These are the parts we flattened.</p>
+          <h2>How the real thing differs</h2>
+          <p class="lede">We kept this one small so you can watch it fill. Four things change in a real product.</p>
         </div>
         <div class="cw-notes">
           {

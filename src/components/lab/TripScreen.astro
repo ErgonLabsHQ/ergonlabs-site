@@ -1,0 +1,57 @@
+---
+// The specimen for the "ugly to polished" lab piece: an Ergon Trips search results screen (a top bar, a filter
+// column and three results). `bare` leaves only the results, for the timed test.
+import Trip from './Trip.astro';
+interface Props {
+  bare?: boolean;
+}
+const { bare = false } = Astro.props;
+const trips = [
+  { place: 'Lisbon', nights: 7, meta: '3 to 10 June · 2 adults', perks: ['Hotel in Alfama', 'Breakfast'], price: '€1,240', v: 1 },
+  { place: 'Porto', nights: 5, meta: '5 to 10 June · 2 adults', perks: ['Hotel by the river', 'Breakfast'], price: '€980', v: 2 },
+  { place: 'Madeira', nights: 7, meta: '3 to 10 June · 2 adults', perks: ['Sea view room', 'Half board'], price: '€1,415', v: 3 },
+];
+---
+
+<div class:list={['ps', { 'ps-bare': bare }]} data-ps>
+  {
+    !bare && (
+      <header class="ps-bar">
+        <b class="ps-logo" data-role="logo">Ergon Trips</b>
+        <div class="ps-search" data-role="search">
+          <span>Lisbon and nearby</span>
+          <span>3 to 10 June</span>
+          <span>2 adults</span>
+        </div>
+        <span class="ps-go" data-role="search">Search</span>
+      </header>
+    )
+  }
+  <div class="ps-body">
+    {
+      !bare && (
+        <aside class="ps-filters" data-role="filter">
+          <div class="ps-group">
+            <h4>Included</h4>
+            <ul>
+              <li class="on" style="--o: 14px">Flights</li>
+              <li class="on" style="--o: 0px">Free cancellation</li>
+              <li style="--o: 22px">Breakfast</li>
+            </ul>
+          </div>
+          <div class="ps-group">
+            <h4>Where</h4>
+            <ul>
+              <li class="on" style="--o: 6px">Old town</li>
+              <li style="--o: 18px">By the water</li>
+            </ul>
+          </div>
+        </aside>
+      )
+    }
+    <div class="ps-results" data-results>
+      {!bare && <p class="ps-count" data-role="count">3 trips for your dates</p>}
+      {trips.map((t) => <Trip {...t} />)}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,221 @@
+---
+// Lab piece (design): "Why motion feels good". A gallery of seven live exhibits, each a curve on graph paper
+// beside the thing it moves, then a bench where the visitor shapes a curve by hand.
+// Behaviour: src/lab/motion/page.ts. Styles: styles/lab-motion.css.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import '../../styles/lab-motion.css';
+
+// The copy as first written, before the humanize pass and the Codex check, is in src/lab/motion/copy.v0.json
+const notes = [
+  {
+    h: "Motion can't hide a slow app",
+    p: 'If a screen takes two seconds to load, a nice curve on the way in makes it two and a half. Fix the wait first.',
+  },
+  {
+    h: 'These times are a starting point',
+    p: 'Most interface motion we ship sits between a tenth and half a second. That is our rule of thumb. Try yours on a real phone, with a thumb.',
+  },
+  {
+    h: 'It needs a reason',
+    p: 'Motion earns its place when it shows where something came from or what just changed. Decoration is fun once and tiring by the tenth visit.',
+  },
+  {
+    h: 'What you animate matters',
+    p: 'Moving and fading are cheap for a browser. Changing a size or a margin on every frame makes it lay the page out again, and that is where stutter comes from.',
+  },
+];
+---
+
+<Home
+  title="Why motion feels good — Ergon Labs"
+  description="Seven live exhibits on interface motion: easing curves, entrances and exits, duration, springs, stagger, overshoot and reduced motion. Then a bench to shape a curve by hand."
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="mo">
+    <section class="mo-hero">
+      <div class="wrap">
+        <a class="chip" href="/lab">Ergon Labs · Design</a>
+        <h1>Why motion feels good.</h1>
+        <p class="lede">
+          It comes down to a few choices: which curve, how long, in what order. Each one is running below. Move
+          your pointer across any of them to drag time yourself.
+        </p>
+      </div>
+      <canvas class="mo-wave" data-exhibit="hero" aria-hidden="true"></canvas>
+    </section>
+
+    <section class="mo-gallery">
+      <div class="wrap">
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">1 · The curve</span>
+            <h2>Constant speed feels like a machine.</h2>
+            <p>
+              Both squares take the same time to cross. The grey one keeps one speed the whole way, which almost
+              nothing you can hold does. The blue one starts fast and settles, like something you slid across a
+              table.
+            </p>
+          </div>
+          <canvas class="mo-canvas" data-exhibit="curve" aria-hidden="true"></canvas>
+        </article>
+
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">2 · In and out</span>
+            <h2>Arrive gently, leave quickly.</h2>
+            <p>
+              Something coming in should slow down as it lands: ease-out. Something leaving should get out of
+              the way, so let it speed up: ease-in. Swap them and both feel wrong.
+            </p>
+            <div class="mo-pick" role="radiogroup" aria-label="Curves">
+              <button type="button" role="radio" aria-checked="true" data-pick="inout" value="right">The right way round</button>
+              <button type="button" role="radio" aria-checked="false" data-pick="inout" value="swap">Swapped</button>
+            </div>
+          </div>
+          <canvas class="mo-canvas" data-exhibit="inout" aria-hidden="true"></canvas>
+        </article>
+
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">3 · Duration</span>
+            <h2>Further should take longer.</h2>
+            <p>
+              Give a short hop and a full-width slide the same 300 milliseconds and the long one flies. Let the
+              time grow with the distance and all three move like the same kind of thing.
+            </p>
+            <div class="mo-pick" role="radiogroup" aria-label="Timing">
+              <button type="button" role="radio" aria-checked="true" data-pick="distance" value="same">Same time</button>
+              <button type="button" role="radio" aria-checked="false" data-pick="distance" value="scaled">Time by distance</button>
+            </div>
+          </div>
+          <canvas class="mo-canvas" data-exhibit="distance" aria-hidden="true"></canvas>
+        </article>
+
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">4 · Springs</span>
+            <h2>A spring has no duration.</h2>
+            <p>
+              You don't tell it how long to take. You set how stiff it is and how quickly it calms down, and the
+              time falls out of that. It can also change its mind halfway, which a fixed curve can't.
+            </p>
+            <label class="mo-knob">
+              <span>Stiffness <b data-knob-out="stiff">170</b></span>
+              <input type="range" min="40" max="420" step="5" value="170" data-knob="stiff" />
+            </label>
+            <label class="mo-knob">
+              <span>Damping <b data-knob-out="damp">14</b></span>
+              <input type="range" min="3" max="40" step="1" value="14" data-knob="damp" />
+            </label>
+          </div>
+          <canvas class="mo-canvas mo-click" data-exhibit="spring" aria-hidden="true"></canvas>
+        </article>
+
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">5 · Stagger</span>
+            <h2>Order tells you where to look.</h2>
+            <p>
+              Six rows arriving at once is a flash. Start each one a few hundredths of a second after the last
+              and your eye is led down the list. Add too much and people are left waiting for the last row.
+            </p>
+            <label class="mo-knob">
+              <span>Gap <b data-knob-out="stagger">50 ms</b></span>
+              <input type="range" min="0" max="200" step="5" value="50" data-knob="stagger" />
+            </label>
+          </div>
+          <canvas class="mo-canvas" data-exhibit="stagger" aria-hidden="true"></canvas>
+        </article>
+
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">6 · Overshoot</span>
+            <h2>A little past, then back.</h2>
+            <p>
+              Going slightly too far and settling makes something feel light. It suits a switch or a badge. On a
+              dialog or a whole page it gets tiring fast.
+            </p>
+            <label class="mo-knob">
+              <span>Strength <b data-knob-out="over">1.0</b></span>
+              <input type="range" min="0" max="25" step="1" value="10" data-knob="over" />
+            </label>
+          </div>
+          <canvas class="mo-canvas" data-exhibit="overshoot" aria-hidden="true"></canvas>
+        </article>
+
+        <article class="mo-ex">
+          <div class="mo-txt">
+            <span class="mo-k">7 · Less motion</span>
+            <h2>Some people need it to stop.</h2>
+            <p>
+              Large movement makes some people dizzy or sick, and their device can say so. For them, swap the
+              travel for a short fade. The change still shows, and nothing flies across the screen.
+            </p>
+            <div class="mo-pick" role="radiogroup" aria-label="Motion">
+              <button type="button" role="radio" aria-checked="true" data-pick="reduce" value="move">Travel</button>
+              <button type="button" role="radio" aria-checked="false" data-pick="reduce" value="fade">Fade</button>
+            </div>
+          </div>
+          <canvas class="mo-canvas" data-exhibit="reduce" aria-hidden="true"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <section class="mo-bench" id="sandbox">
+      <div class="wrap">
+        <div class="mo-bench-head">
+          <h2>The curve bench.</h2>
+          <p class="lede">Drag the two handles to shape a curve, set a time, and take the line of CSS with you.</p>
+        </div>
+        <div class="mo-bench-in">
+          <canvas class="mo-canvas mo-bench-canvas mo-click" data-exhibit="bench" aria-label="Curve editor"></canvas>
+          <div class="mo-bench-side">
+            <div class="mo-pick mo-presets" role="group" aria-label="Start from">
+              <button type="button" data-preset value="0,0,1,1">Linear</button>
+              <button type="button" data-preset value="0.2,0.8,0.2,1">Ease-out</button>
+              <button type="button" data-preset value="0.6,0,0.9,0.4">Ease-in</button>
+              <button type="button" data-preset value="0.65,0,0.35,1">In and out</button>
+              <button type="button" data-preset value="0.3,1.2,0.5,1">Overshoot</button>
+            </div>
+            <label class="mo-knob">
+              <span>Time <b data-knob-out="dur">320 ms</b></span>
+              <input type="range" min="80" max="1200" step="10" value="320" data-knob="dur" />
+            </label>
+            <code class="mo-code" data-bench-code></code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec alt mo-left">
+      <div class="wrap">
+        <div class="head">
+          <h2>What this leaves out</h2>
+          <p class="lede">Curves and timings are the easy part. These are the things they don't settle.</p>
+        </div>
+        <div class="mo-notes">
+          {
+            notes.map((n) => (
+              <div class="card">
+                <h3>{n.h}</h3>
+                <p>{n.p}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Closing />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import '../../lab/motion/page.ts';
+</script>

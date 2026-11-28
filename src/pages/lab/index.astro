@@ -1,17 +1,23 @@
 ---
 // The Lab index: everything we publish to explain or test something. The newest piece is shown large,
-// the rest in a three-column grid. Pieces are listed in src/lab/pieces.ts.
+// the rest in a three-column grid, with a filter by topic. Pieces are listed in src/lab/pieces.ts.
 import Home from '../../layouts/Home.astro';
 import Nav from '../../components/home/Nav.astro';
 import Footer from '../../components/home/Footer.astro';
 import Closing from '../../components/home/Closing.astro';
 import { pieces, fmtDate } from '../../lab/pieces';
+import { indexSchema } from '../../lab/seo';
 import '../../styles/lab-index.css';
 
 const [lead, ...rest] = pieces;
+const topics = [...new Set(pieces.map((p) => p.topic))].sort();
 ---
 
-<Home title="Lab — Ergon Labs" description="Interactive explanations, studies and notes from Ergon Labs on how AI systems behave in real products.">
+<Home
+  title="Lab: interactive explainers on AI and design — Ergon Labs"
+  description="Interactive explanations from Ergon Labs: how AI agents and context windows work in real products, and how good interface design and motion are made."
+  schema={indexSchema(Astro.site?.origin ?? 'https://www.ergonlabs.studio')}
+>
   <Nav current="/lab" />
 
   <main>
@@ -19,12 +25,17 @@ const [lead, ...rest] = pieces;
       <div class="wrap">
         <div class="head rise" style="--w:0">
           <h1>Lab</h1>
-          <p class="lede">How AI systems behave inside real products, shown with things you can run in your browser.</p>
+          <p class="lede">How AI systems behave and how good design is made, shown with things you can run in your browser.</p>
+        </div>
+
+        <div class="lab-filter rise" style="--w:1" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-topic-pick="">All {pieces.length}</button>
+          {topics.map((t) => <button type="button" aria-pressed="false" data-topic-pick={t}>{t} {pieces.filter((p) => p.topic === t).length}</button>)}
         </div>
 
         {
           lead && (
-            <a class="lab-lead rise" style="--w:1" href={lead.href}>
+            <a class="lab-lead rise" style="--w:2" href={lead.href} data-topic={lead.topic}>
               <div class="lab-pic dk">
                 <img src={lead.image} alt={lead.alt} width="1600" height="1040" />
               </div>
@@ -50,7 +61,7 @@ const [lead, ...rest] = pieces;
           rest.length > 0 && (
             <div class="lab-grid">
               {rest.map((p) => (
-                <a class="lab-card" href={p.href}>
+                <a class="lab-card" href={p.href} data-topic={p.topic}>
                   <div class="lab-pic dk">
                     <img src={p.image} alt={p.alt} loading="lazy" />
                   </div>
@@ -79,3 +90,16 @@ const [lead, ...rest] = pieces;
 
   <Footer />
 </Home>
+
+<script>
+  // the topic filter: hide the pieces that are not about the chosen topic
+  const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-topic-pick]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-topic]')];
+  picks.forEach((b) =>
+    b.addEventListener('click', () => {
+      const want = b.dataset.topicPick ?? '';
+      picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      cards.forEach((c) => (c.hidden = !!want && c.dataset.topic !== want));
+    }),
+  );
+</script>

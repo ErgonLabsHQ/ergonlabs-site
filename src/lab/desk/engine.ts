@@ -6,15 +6,14 @@
 // turns settle on the tray. All motion runs on a fixed-step clock so a film can be captured frame by frame.
 
 import type { Convo, Msg } from './convo';
+import { DT, ease } from '../kit/clock';
+import { Scene, TONES, dimmed, iso, C, S, LINE, type Pal } from '../kit/scene';
 
-const C = Math.cos(Math.PI / 6);
-const S = 0.5;
 /** tiles across the window (its depth) */
 export const DEPTH = 6;
 const FRAME_H = 1.75;
 const TILE = 0.8;
 const TILE_H = 0.4;
-const DT = 1 / 60;
 
 type Tone = 'user' | 'ai' | 'system' | 'fact' | 'summary';
 type State = 'live' | 'fall' | 'merge';
@@ -49,90 +48,32 @@ export interface Hover {
   y: number;
 }
 
-const PAL: Record<Tone, { top: string; left: string; right: string; line: string }> = {
-  user: { top: '#f3f3f3', left: '#c6c6c6', right: '#a3a3a3', line: 'rgba(0,0,0,0.42)' },
-  ai: { top: '#7d7d7d', left: '#606060', right: '#4c4c4c', line: 'rgba(0,0,0,0.5)' },
-  system: { top: '#2b2b2b', left: '#272727', right: '#242424', line: 'rgba(255,255,255,0.6)' },
-  fact: { top: '#f5a524', left: '#cf8616', right: '#a96c0e', line: 'rgba(0,0,0,0.45)' },
-  summary: { top: '#dcdcdc', left: '#b2b2b2', right: '#939393', line: 'rgba(0,0,0,0.42)' },
-};
-
-function dimmed(hex: string) {
-  if (!hex.startsWith('#')) return hex;
-  const n = parseInt(hex.slice(1), 16);
-  const mix = (c: number) => Math.round(c * 0.5 + 0x23 * 0.5);
-  return `rgb(${mix(n >> 16)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
-}
+const PAL: Record<Tone, Pal> = TONES;
 const PAL_DIM = Object.fromEntries(
   Object.entries(PAL).map(([k, v]) => [k, { top: dimmed(v.top), left: dimmed(v.left), right: dimmed(v.right), line: k === 'system' ? 'rgba(255,255,255,0.3)' : v.line }]),
 ) as typeof PAL;
 
-const OWL = {
-  earL: new Path2D('M12 22 L13 3 L24 13 Z'),
-  earR: new Path2D('M52 22 L51 3 L40 13 Z'),
-  wingL: new Path2D('M11 44 C8 56 11 68 19 74 C17 64 17 54 19 44 Z'),
-  wingR: new Path2D('M53 44 C56 56 53 68 45 74 C47 64 47 54 45 44 Z'),
-  chev: new Path2D(
-    'M24 50l2 2 2-2M30 50l2 2 2-2M36 50l2 2 2-2M23.5 56l2 2 2-2M29.5 56l2 2 2-2M35.5 56l2 2 2-2M26 62l2 2 2-2M33 62l2 2 2-2',
-  ),
-  brow: new Path2D('M13.5 18.5 Q22 16.5 30 21.5M50.5 18.5 Q42 16.5 34 21.5'),
-  beak: new Path2D('M29.5 33 L34.5 33 L32 39 Z'),
-  feet: new Path2D('M25 74v4M23 74.5l-1.5 3.5M27 74.5l1.5 3.5M39 74v4M37 74.5l-1.5 3.5M41 74.5l1.5 3.5'),
-};
-
-export class Desk {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-  W = 0;
-  H = 0;
-  dpr = 1;
-  time = 0;
+export class Desk extends Scene {
   cols = 18;
   ents = new Map<string, Ent>();
   convo: Convo | null = null;
-  cam = { x: 0, y: 0, z: 30, tx: 0, ty: 0, tz: 30, vx: 0, vy: 0, vz: 0 };
-  /** viewport insets in css px that the framing keeps clear (text column, panels) */
-  inset = { l: 24, r: 24, t: 24, b: 24 };
   private look: { x0: number; x1: number; store: boolean } = { x0: 0, x1: 18, store: false };
   private scanAt: { t0: number; dur: number; to: number } | null = null;
-  private queue: { at: number; fn: () => void }[] = [];
-  private acc = 0;
-  private last = 0;
-  private raf = 0;
-  private pointer: { x: number; y: number } | null = null;
   private hoverMsg: string | null = null;
   private showStore = 0;
   private storeOn = false;
   private glow = 0;
   private glowTarget = 0;
-  private leanX = 0;
-  private leanY = 0;
-  reduce = false;
-  running = false;
-  onFrame: (() => void) | null = null;
   onHover: ((h: Hover | null) => void) | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d')!;
-    this.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.resize();
-    canvas.addEventListener('pointermove', (e) => {
-      const r = canvas.getBoundingClientRect();
-      this.pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
-    });
-    canvas.addEventListener('pointerleave', () => (this.pointer = null));
+    super(canvas);
+    this.reframe();
   }
 
-  // ---- size and camera -------------------------------------------------------------------------------
+  // ---- camera -----------------------------------------------------------------------------------------
 
-  resize() {
-    const r = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.W = Math.max(1, r.width);
-    this.H = Math.max(1, r.height);
-    this.canvas.width = Math.round(this.W * this.dpr);
-    this.canvas.height = Math.round(this.H * this.dpr);
+  protected reframe() {
     this.frame(this.look.x0, this.look.x1, this.look.store, true);
   }
 
@@ -148,31 +89,7 @@ export class Desk {
     // room for the owl on the far corner
     if (x1 >= this.cols - 0.5) pts.push(iso(this.cols + 1.6, 0, FRAME_H + 3.9), iso(this.cols + 1.8, 0, 0));
     if (store) for (const [x, y] of [[STORE.x - 0.6, STORE.y + STORE.d + 0.4], [STORE.x + STORE.w, STORE.y + STORE.d + 0.6]] as const) pts.push(iso(x, y, 0));
-    const xs = pts.map((p) => p[0]);
-    const ys = pts.map((p) => p[1]);
-    const bw = Math.max(...xs) - Math.min(...xs);
-    const bh = Math.max(...ys) - Math.min(...ys);
-    const aw = Math.max(80, this.W - this.inset.l - this.inset.r);
-    const ah = Math.max(80, this.H - this.inset.t - this.inset.b);
-    const z = Math.min(aw / bw, ah / bh, 92);
-    const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
-    const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-    // camera centre is offset so the framed box sits in the middle of the clear area
-    this.cam.tz = z;
-    this.cam.tx = cx - (this.inset.l - this.inset.r) / 2 / z;
-    this.cam.ty = cy - (this.inset.t - this.inset.b) / 2 / z;
-    if (snap || this.reduce) {
-      this.cam.x = this.cam.tx;
-      this.cam.y = this.cam.ty;
-      this.cam.z = this.cam.tz;
-      this.cam.vx = this.cam.vy = this.cam.vz = 0;
-    }
-  }
-
-  /** world -> css px */
-  project(x: number, y: number, z = 0): [number, number] {
-    const [px, py] = iso(x, y, z);
-    return [this.W / 2 + (px - this.cam.x) * this.cam.z + this.leanX, this.H / 2 + (py - this.cam.y) * this.cam.z + this.leanY];
+    this.fit(pts, snap);
   }
 
   // ---- state ------------------------------------------------------------------------------------------
@@ -268,12 +185,8 @@ export class Desk {
     return dur;
   }
 
-  /** Run something later on the scene clock. */
-  after(delay: number, fn: () => void) {
-    this.queue.push({ at: this.time + (this.reduce ? 0 : delay), fn });
-  }
   cancel() {
-    this.queue = [];
+    super.cancel();
     this.scanAt = null;
   }
   /** tint the fact tiles' surroundings when the story points at them */
@@ -283,44 +196,7 @@ export class Desk {
 
   // ---- clock ------------------------------------------------------------------------------------------
 
-  start() {
-    if (this.running) return;
-    this.running = true;
-    this.last = performance.now();
-    const tick = (now: number) => {
-      if (!this.running) return;
-      this.acc += Math.min(0.1, (now - this.last) / 1000);
-      this.last = now;
-      while (this.acc >= DT) {
-        this.step();
-        this.acc -= DT;
-      }
-      this.draw();
-      this.raf = requestAnimationFrame(tick);
-    };
-    this.raf = requestAnimationFrame(tick);
-  }
-  stop() {
-    this.running = false;
-    cancelAnimationFrame(this.raf);
-  }
-
-  /** Advance the scene by one sixtieth of a second. */
-  step() {
-    this.time += DT;
-    if (this.queue.length) {
-      const due = this.queue.filter((q) => q.at <= this.time);
-      if (due.length) {
-        this.queue = this.queue.filter((q) => q.at > this.time);
-        for (const q of due) q.fn();
-      }
-    }
-    const cam = this.cam;
-    for (const [p, v, t] of [['x', 'vx', 'tx'], ['y', 'vy', 'ty'], ['z', 'vz', 'tz']] as const) {
-      const a = (cam[t] - cam[p]) * 28 - cam[v] * 10.5;
-      cam[v] += a * DT;
-      cam[p] += cam[v] * DT;
-    }
+  protected advance() {
     this.showStore += ((this.storeOn ? 1 : 0) - this.showStore) * Math.min(1, DT * 5);
     this.glow += (this.glowTarget - this.glow) * Math.min(1, DT * 4);
     if (this.scanAt && this.time > this.scanAt.t0 + this.scanAt.dur + 0.4) this.scanAt = null;
@@ -362,44 +238,13 @@ export class Desk {
   // ---- drawing ---------------------------------------------------------------------------------------
 
   draw() {
-    const { ctx, W, H, dpr, cam } = this;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    // the scene leans a little towards the pointer
-    const lean = this.pointer && !this.reduce ? [(this.pointer.x / W - 0.5) * -14, (this.pointer.y / H - 0.5) * -9] : [0, 0];
-    this.leanX += (lean[0] - this.leanX) * 0.06;
-    this.leanY += (lean[1] - this.leanY) * 0.06;
-    const ox = W / 2 - cam.x * cam.z + this.leanX;
-    const oy = H / 2 - cam.y * cam.z + this.leanY;
-    const u = cam.z;
-    const X = (x: number, y: number, z = 0) => ox + (x - y) * C * u;
-    const Y = (x: number, y: number, z = 0) => oy + ((x + y) * S - z) * u;
-    const poly = (pts: [number, number, number][]) => {
-      ctx.beginPath();
-      pts.forEach(([x, y, z], i) => (i ? ctx.lineTo(X(x, y, z), Y(x, y, z)) : ctx.moveTo(X(x, y, z), Y(x, y, z))));
-    };
-    const seg = (a: [number, number, number], b: [number, number, number]) => {
-      ctx.moveTo(X(...a), Y(...a));
-      ctx.lineTo(X(...b), Y(...b));
-    };
+    const { ctx } = this;
+    const pen = this.begin();
+    const { X, Y, poly, seg, u, ox, oy } = pen;
     const cols = this.cols;
-    ctx.lineJoin = 'round';
 
     // floor grid, fading out with distance from the window
-    ctx.lineWidth = 1;
-    const gx0 = -9;
-    const gx1 = cols + 9;
-    const gy0 = -8;
-    const gy1 = DEPTH + 12;
-    const mid = [X(cols / 2, DEPTH / 2), Y(cols / 2, DEPTH / 2)];
-    const fade = ctx.createRadialGradient(mid[0], mid[1], u * 3, mid[0], mid[1], u * (cols * 0.62 + 6));
-    fade.addColorStop(0, 'rgba(255,255,255,0.085)');
-    fade.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.strokeStyle = fade;
-    ctx.beginPath();
-    for (let x = gx0; x <= gx1; x++) seg([x, gy0, 0], [x, gy1, 0]);
-    for (let y = gy0; y <= gy1; y++) seg([gx0, y, 0], [gx1, y, 0]);
-    ctx.stroke();
+    this.grid(pen, -9, cols + 9, -8, DEPTH + 12, cols / 2, DEPTH / 2, cols * 0.62 + 6);
 
     // the window's floor and its slot marks
     poly([[0, 0, 0], [cols, 0, 0], [cols, DEPTH, 0], [0, DEPTH, 0]]);
@@ -416,14 +261,8 @@ export class Desk {
     }
 
     // back edges of the frame
-    const line = 'rgba(239,239,239,0.62)';
-    const dim = 'rgba(239,239,239,0.26)';
-    ctx.strokeStyle = dim;
-    ctx.beginPath();
-    seg([0, 0, 0], [cols, 0, 0]);
-    seg([0, 0, 0], [0, DEPTH, 0]);
-    seg([0, 0, 0], [0, 0, FRAME_H]);
-    ctx.stroke();
+    const line = LINE;
+    this.wire(pen, 0, cols, 0, DEPTH, FRAME_H, 'back');
 
     // store tray
     if (this.showStore > 0.01) {
@@ -489,23 +328,7 @@ export class Desk {
       const y0 = e.y - h;
       const y1 = e.y + h;
       ctx.globalAlpha = Math.max(0, Math.min(1, e.a));
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = pal.line;
-      poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]);
-      ctx.closePath();
-      ctx.fillStyle = pal.left;
-      ctx.fill();
-      ctx.stroke();
-      poly([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]);
-      ctx.closePath();
-      ctx.fillStyle = pal.right;
-      ctx.fill();
-      ctx.stroke();
-      poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]);
-      ctx.closePath();
-      ctx.fillStyle = pal.top;
-      ctx.fill();
-      ctx.stroke();
+      this.block(pen, x0, x1, y0, y1, z0, z1, pal);
       if (e.tone === 'summary') {
         // a summary tile carries a small inset mark: it stands for several turns
         const q = h * 0.42;
@@ -532,20 +355,7 @@ export class Desk {
     }
 
     // front edges of the frame, then its square handles
-    ctx.strokeStyle = line;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    seg([cols, 0, 0], [cols, DEPTH, 0]);
-    seg([0, DEPTH, 0], [cols, DEPTH, 0]);
-    seg([cols, 0, 0], [cols, 0, FRAME_H]);
-    seg([cols, DEPTH, 0], [cols, DEPTH, FRAME_H]);
-    seg([0, DEPTH, 0], [0, DEPTH, FRAME_H]);
-    seg([0, 0, FRAME_H], [cols, 0, FRAME_H]);
-    seg([cols, 0, FRAME_H], [cols, DEPTH, FRAME_H]);
-    seg([cols, DEPTH, FRAME_H], [0, DEPTH, FRAME_H]);
-    seg([0, DEPTH, FRAME_H], [0, 0, FRAME_H]);
-    ctx.stroke();
-    for (const x of [0, cols]) for (const y of [0, DEPTH]) for (const z of [0, FRAME_H]) this.handle(X(x, y, z), Y(x, y, z));
+    this.wire(pen, 0, cols, 0, DEPTH, FRAME_H, 'front');
     this.label('CONTEXT WINDOW', X(0, DEPTH, FRAME_H) - 10, Y(0, DEPTH, FRAME_H) - 10, 'right');
 
     // the owl, perched on the far top corner, watching what it is given
@@ -555,93 +365,6 @@ export class Desk {
     this.owl(X(...perch), Y(...perch) + 1, size, X(gazeX, DEPTH / 2, 0.4), Y(gazeX, DEPTH / 2, 0.4));
 
     this.onFrame?.();
-  }
-
-  private label(text: string, x: number, y: number, align: CanvasTextAlign) {
-    const { ctx } = this;
-    if (this.W < 620) return;
-    ctx.font = '700 10.5px Geist, ui-sans-serif, system-ui, sans-serif';
-    ctx.textAlign = align;
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = 'rgba(239,239,239,0.55)';
-    try {
-      (ctx as unknown as { letterSpacing: string }).letterSpacing = '0.2px';
-    } catch {}
-    ctx.fillText(text, Math.round(x), Math.round(y));
-  }
-
-  private handle(x: number, y: number) {
-    const { ctx } = this;
-    ctx.fillStyle = '#232323';
-    ctx.strokeStyle = 'rgba(239,239,239,0.8)';
-    ctx.lineWidth = 1;
-    ctx.fillRect(Math.round(x) - 2.5, Math.round(y) - 2.5, 5, 5);
-    ctx.strokeRect(Math.round(x) - 2.5, Math.round(y) - 2.5, 5, 5);
-  }
-
-  /** The Ergon owl (same drawing as the logo), feet at (fx, fy), looking towards (gx, gy). */
-  private owl(fx: number, fy: number, size: number, gx: number, gy: number) {
-    const { ctx } = this;
-    const k = size / 80;
-    ctx.save();
-    ctx.translate(fx - 32 * k, fy - 77 * k);
-    ctx.scale(k, k);
-    const ell = (cx: number, cy: number, rx: number, ry: number, fill: string) => {
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    };
-    const dk = '#9c9c9c';
-    ctx.fillStyle = dk;
-    ctx.fill(OWL.earL);
-    ctx.fill(OWL.earR);
-    ell(32, 52, 21, 24, '#b5b5b5');
-    ell(32, 28, 22, 19, '#c8c8c8');
-    ctx.fillStyle = dk;
-    ctx.fill(OWL.wingL);
-    ctx.fill(OWL.wingR);
-    ell(32, 57, 13, 16, '#f4f4f4');
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#b5b5b5';
-    ctx.lineWidth = 1.3;
-    ctx.stroke(OWL.chev);
-    ell(22.5, 28, 9, 9, '#ffffff');
-    ell(41.5, 28, 9, 9, '#ffffff');
-    // pupils follow the gaze point
-    const hx = fx - 0 * k;
-    const hy = fy - 49 * k;
-    const ang = Math.atan2(gy - hy, gx - hx);
-    const px = Math.cos(ang) * 2.6;
-    const py = Math.sin(ang) * 2.2;
-    for (const cx of [22.5, 41.5]) {
-      ell(cx + px, 28 + py, 5.6, 5.6, '#f5a524');
-      ell(cx + px, 28 + py, 2.9, 2.9, '#141414');
-      ell(cx + px + 1.3, 28 + py - 1.4, 1.1, 1.1, '#ffffff');
-    }
-    // blink on the scene clock
-    const bt = (this.time + 1.1) % 4.6;
-    const lid = bt < 0.16 ? Math.sin((bt / 0.16) * Math.PI) : 0;
-    if (lid > 0.02) {
-      for (const cx of [22.5, 41.5]) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(cx - 10, 18, 20, 20 * lid);
-        ctx.clip();
-        ell(cx, 28, 9.4, 9.4, '#c8c8c8');
-        ctx.restore();
-      }
-    }
-    ctx.strokeStyle = '#5e5e5e';
-    ctx.lineWidth = 2.2;
-    ctx.stroke(OWL.brow);
-    ctx.fillStyle = '#232323';
-    ctx.fill(OWL.beak);
-    ctx.strokeStyle = '#8a8a8a';
-    ctx.lineWidth = 1.8;
-    ctx.stroke(OWL.feet);
-    ctx.restore();
   }
 
   /** css px of the owl's head, for the speech bubble */
@@ -684,10 +407,3 @@ export class Desk {
 
 /** where the store tray sits: in front of the window's old end */
 export const STORE = { x: 0.5, y: DEPTH + 3.2, w: 6.3, d: 4.6, nx: 7, ny: 5 };
-
-function iso(x: number, y: number, z = 0): [number, number] {
-  return [(x - y) * C, (x + y) * S - z];
-}
-function ease(t: number) {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-}
