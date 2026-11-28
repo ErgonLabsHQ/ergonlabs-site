@@ -9,6 +9,7 @@ import Home from '../../layouts/Home.astro';
 import Nav from '../../components/home/Nav.astro';
 import Footer from '../../components/home/Footer.astro';
 import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
 import TripScreen from '../../components/lab/TripScreen.astro';
 import '../../styles/lab-polish.css';
 
@@ -82,12 +83,22 @@ const left = [
     p: 'More space, larger type and one clear button all want the same room. On a small screen something has to give, and what gives depends on what the screen is for.',
   },
 ];
+// shown at the end of the page (components/lab/Faq.astro) and repeated as FAQPage markup, so keep every
+// answer true to what the page itself shows
+const faq = [
+  { q: "What are the basic rules of good UI design?", a: "Eight you can check on any screen: one spacing scale, one left edge for text, three type sizes, one filled button for the main action, readable contrast, one accent colour, corners that agree, and buttons that show hover, press and keyboard focus." },
+  { q: "What contrast ratio should body text have?", a: "At least 4.5 to 1 against whatever is behind it. That's the usual minimum for body text, set by WCAG level AA." },
+  { q: "How many buttons should stand out on a screen?", a: "One for the main action. Give it the filled style and make the others quieter. When several filled buttons sit side by side, none of them reads as the main one." },
+  { q: "How do I choose spacing for a layout?", a: "Pick a short scale, such as multiples of 4, and take every gap from it. Things that belong together sit closer than things that don't." },
+];
+
 // search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
 import { pieces as labPieces } from '../../lab/pieces';
 import { pieceSchema } from '../../lab/seo';
 const piece = labPieces.find((p) => p.href === '/lab/ugly-to-polished')!;
 const schema = pieceSchema('/lab/ugly-to-polished', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
   about: ['User interface design', 'Visual hierarchy', 'Colour contrast', 'Design systems'],
+  faq,
   teaches: [
     'Put every gap on one short spacing scale, so related things sit closer together.',
     'Give the text in a block one left edge, and numbers you compare one right edge.',
@@ -338,6 +349,8 @@ const schema = pieceSchema('/lab/ugly-to-polished', Astro.site?.origin ?? 'https
         </div>
       </div>
     </section>
+
+    <Faq items={faq} />
 
     <Closing />
   </main>

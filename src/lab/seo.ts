@@ -1,5 +1,6 @@
 // Search and answer-engine metadata for the Lab. Each piece gets a TechArticle node (what it is, what it
-// teaches, when it was published, who published it) and a breadcrumb; the index gets a list of the pieces.
+// teaches, when it was published, who published it), a breadcrumb and, when the page shows questions and
+// answers, an FAQPage node; the index gets a list of the pieces.
 // The layout (layouts/Home.astro) adds these to the page's JSON-LD beside the organisation and the site.
 // Keep `teaches` and `about` to things the page really shows: answer engines quote them.
 import { pieces } from './pieces';
@@ -11,6 +12,8 @@ export interface PieceMeta {
   teaches: string[];
   /** the subjects, as people search for them */
   about: string[];
+  /** the questions and answers shown on the page (components/lab/Faq.astro); markup may only repeat visible text */
+  faq?: { q: string; a: string }[];
 }
 
 function crumbs(origin: string, trail: [string, string][]): Node {
@@ -54,6 +57,15 @@ export function pieceSchema(href: string, origin: string, meta: PieceMeta): Node
       ['Lab', '/lab'],
       [p.title, href],
     ]),
+    ...(meta.faq?.length
+      ? [
+          {
+            '@type': 'FAQPage',
+            '@id': `${url}#questions`,
+            mainEntity: meta.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+          },
+        ]
+      : []),
   ];
 }
 

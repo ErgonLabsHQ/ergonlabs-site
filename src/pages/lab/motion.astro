@@ -6,6 +6,7 @@ import Home from '../../layouts/Home.astro';
 import Nav from '../../components/home/Nav.astro';
 import Footer from '../../components/home/Footer.astro';
 import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
 import '../../styles/lab-motion.css';
 
 // The copy as first written, before the humanize pass and the Codex check, is in src/lab/motion/copy.v0.txt (this page as it was then)
@@ -27,12 +28,22 @@ const notes = [
     p: 'Moving with transforms and fading are usually cheap for a browser. Changing a size or a margin on every frame makes it lay the page out again, which is a common cause of stutter.',
   },
 ];
+// shown at the end of the page (components/lab/Faq.astro) and repeated as FAQPage markup, so keep every
+// answer true to what the page itself shows
+const faq = [
+  { q: "What easing should I use for UI animation?", a: "As a default, ease-out for things coming in, so they slow down as they land, and ease-in for things leaving, so they speed up out of the way. Motion at one constant speed feels mechanical." },
+  { q: "How long should a UI animation last?", a: "Most interface motion we ship sits between a tenth and half a second. Let the time grow with the distance: a short hop should be quicker than a slide across the whole screen." },
+  { q: "What is a spring animation?", a: "Motion that behaves like a spring. You set how stiff it is and how quickly it calms down, and the time it takes falls out of that. If its target changes halfway, it carries on smoothly from wherever it is." },
+  { q: "What should I do for people who ask for reduced motion?", a: "Their device can tell your page they want less movement. For them, swap the travel for a short fade. The change still shows, and nothing flies across the screen." },
+];
+
 // search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
 import { pieces as labPieces } from '../../lab/pieces';
 import { pieceSchema } from '../../lab/seo';
 const piece = labPieces.find((p) => p.href === '/lab/motion')!;
 const schema = pieceSchema('/lab/motion', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
   about: ['Interface animation', 'Easing curves', 'Spring animation', 'Reduced motion'],
+  faq,
   teaches: [
     'Constant-speed (linear) motion feels mechanical; an ease-out curve starts fast and settles.',
     'Entrances usually ease out and exits ease in.',
@@ -228,6 +239,8 @@ const schema = pieceSchema('/lab/motion', Astro.site?.origin ?? 'https://www.erg
         </div>
       </div>
     </section>
+
+    <Faq items={faq} />
 
     <Closing />
   </main>

@@ -1,0 +1,54 @@
+---
+// The "Questions people ask" section at the end of a Lab piece: a few real questions with one-paragraph
+// answers, always visible. The same items are passed to pieceSchema() (src/lab/seo.ts) as FAQPage markup,
+// which is only allowed to repeat text a visitor can see, so the two must come from one list.
+interface Props {
+  items: { q: string; a: string }[];
+}
+const { items } = Astro.props;
+---
+
+<section class="sec lab-faq" id="questions">
+  <div class="wrap">
+    <div class="head">
+      <h2>Questions people ask</h2>
+    </div>
+    <dl class="lab-faq-list">
+      {
+        items.map((i) => (
+          <div class="card">
+            <dt>{i.q}</dt>
+            <dd>{i.a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .lab-faq-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+  }
+  .lab-faq-list dt {
+    font: 700 19px/1.25 var(--font);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .lab-faq-list dd {
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 899px) {
+    .lab-faq-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  /* film capture shows the scene alone */
+  :global(html.film) .lab-faq {
+    display: none;
+  }
+</style>

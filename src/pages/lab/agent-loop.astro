@@ -9,6 +9,7 @@ import Home from '../../layouts/Home.astro';
 import Nav from '../../components/home/Nav.astro';
 import Footer from '../../components/home/Footer.astro';
 import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
 import '../../styles/lab.css';
 import '../../styles/lab-loop.css';
 import { build } from '../../lab/loop/agent';
@@ -117,12 +118,22 @@ const left = [
     p: 'Each call reads the conversation again. If you keep every result, twenty laps cost a lot more than twenty times the first one. Caching the part that never changes and trimming old results both help.',
   },
 ];
+// shown at the end of the page (components/lab/Faq.astro) and repeated as FAQPage markup, so keep every
+// answer true to what the page itself shows
+const faq = [
+  { q: "What is an AI agent?", a: "A language model run in a loop with tools. The model writes a request for a tool, the app runs it and adds the result to the conversation, and the model is called again. That repeats until the model writes an answer." },
+  { q: "Does the model run the tools itself?", a: "No. The model only writes text. The app around it spots the tool request, runs the real function and passes the result back. Which tools exist, and what each one may do, is decided in the app's code." },
+  { q: "Why does an AI agent need a step limit?", a: "The loop only ends when the model chooses to answer. A model that keeps retrying a failing tool might never stop, and every lap is another model call that reads the whole conversation again. A cap on laps ends it." },
+  { q: "When should a person approve what an agent does?", a: "Before anything that moves money or is hard to undo. The app can hold that one tool call until a person approves or declines it, and let everything else run." },
+];
+
 // search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
 import { pieces as labPieces } from '../../lab/pieces';
 import { pieceSchema } from '../../lab/seo';
 const piece = labPieces.find((p) => p.href === '/lab/agent-loop')!;
 const schema = pieceSchema('/lab/agent-loop', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
   about: ['AI agents', 'Tool calling', 'Large language models', 'Human in the loop'],
+  faq,
   teaches: [
     'An AI agent is a model in a loop: it writes a tool call, the app runs the tool, and the result is added to the conversation before the model is called again.',
     'The model only writes text. The app decides which tools exist and runs them.',
@@ -270,6 +281,8 @@ const schema = pieceSchema('/lab/agent-loop', Astro.site?.origin ?? 'https://www
         </div>
       </div>
     </section>
+
+    <Faq items={faq} />
 
     <Closing />
   </main>

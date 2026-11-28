@@ -7,6 +7,7 @@ import Home from '../../layouts/Home.astro';
 import Nav from '../../components/home/Nav.astro';
 import Footer from '../../components/home/Footer.astro';
 import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
 import '../../styles/lab.css';
 
 const steps = [
@@ -94,12 +95,22 @@ const left = [
     p: 'Some apps drop the oldest turns, some summarise, some end the chat. If you are building one, this choice is yours and it should be tested.',
   },
 ];
+// shown at the end of the page (components/lab/Faq.astro) and repeated as FAQPage markup, so keep every
+// answer true to what the page itself shows
+const faq = [
+  { q: "What is a context window?", a: "It's the most text a language model can take in one request, counted in tokens. Everything the model needs for a reply has to fit inside it: the app's instructions, the conversation so far and your new message." },
+  { q: "Why does an AI chatbot forget what I said earlier?", a: "It doesn't keep anything between turns. The app sends the conversation again each time, and once the chat is too long to fit, the app leaves part of it out, usually the oldest messages. Whatever was in those never reaches the model." },
+  { q: "What is a token?", a: "A small piece of text: a short word, part of a longer word, or a punctuation mark. In English a token is about four characters. Limits for language models are counted in tokens." },
+  { q: "How do apps stop a chatbot forgetting the important parts?", a: "Three common ways. Pin the key facts in a short note that goes out with every request. Summarise old turns before they're dropped. Or store old turns outside the window and fetch the related ones back for each new question." },
+];
+
 // search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
 import { pieces as labPieces } from '../../lab/pieces';
 import { pieceSchema } from '../../lab/seo';
 const piece = labPieces.find((p) => p.href === '/lab/context-window')!;
 const schema = pieceSchema('/lab/context-window', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
   about: ['Context window', 'Large language models', 'Tokens', 'Chatbot memory'],
+  faq,
   teaches: [
     'A language model keeps nothing between turns: the app re-sends the whole conversation every time.',
     'One request can only hold a limited number of tokens, called the context window.',
@@ -246,6 +257,8 @@ const schema = pieceSchema('/lab/context-window', Astro.site?.origin ?? 'https:/
         </div>
       </div>
     </section>
+
+    <Faq items={faq} />
 
     <Closing />
   </main>
