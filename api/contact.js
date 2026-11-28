@@ -5,12 +5,11 @@
 // Environment variables (Vercel > Project > Settings > Environment Variables, or .env locally):
 //   RESEND_API_KEY  required. Without it the function answers 503 and the form shows our address instead.
 //   CONTACT_TO      optional. The inbox that receives enquiries. Defaults to the address below.
-//   CONTACT_FROM    optional. Defaults to Resend's shared sender, which only delivers to the inbox the Resend
-//                   account was opened with. Once ergonlabs.studio is verified in Resend, set this to
-//                   something like "Ergon Labs site <forms@ergonlabs.studio>".
+//   CONTACT_FROM    optional. The sender. Defaults to the address below, on ergonlabs.studio, which is verified in
+//                   Resend (DNS records at the registrar: resend._domainkey, send, rsend, _dmarc).
 
 const TO = 'ergonlabs.hq@gmail.com';
-const FROM = 'Ergon Labs site <onboarding@resend.dev>';
+const FROM = 'Ergon Labs site <forms@ergonlabs.studio>';
 
 // the subject line for each form; anything else is refused
 const KINDS = {
