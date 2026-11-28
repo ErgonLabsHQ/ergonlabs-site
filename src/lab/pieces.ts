@@ -1,4 +1,6 @@
-// Everything listed on /lab. Newest first. Add a piece here and it appears on the index.
+// Every Lab piece. Newest first. Add a piece here and it appears on the index, unless it sets
+// `listed: false`: the design guides do, because the design page (/lab/arrival) is their way in and lists
+// them itself.
 export interface Piece {
   href: string;
   title: string;
@@ -9,6 +11,8 @@ export interface Piece {
   minutes: number;
   image: string;
   alt: string;
+  /** false keeps the piece off the /lab index (it is still built, linked from elsewhere and in the sitemap) */
+  listed?: boolean;
 }
 
 export const pieces: Piece[] = [
@@ -25,6 +29,7 @@ export const pieces: Piece[] = [
   },
   {
     href: '/lab/motion',
+    listed: false,
     title: 'Why motion feels good',
     blurb: 'Seven live exhibits on easing, duration, springs, stagger and overshoot, each with its curve drawn beside it. Drag time with your pointer, then shape a curve of your own.',
     date: '2026-11-29',
@@ -36,6 +41,7 @@ export const pieces: Piece[] = [
   },
   {
     href: '/lab/ugly-to-polished',
+    listed: false,
     title: 'Same screen, eight fixes',
     blurb: 'A messy booking screen that you fix yourself, one design rule at a time. Every mark on it is measured from the screen, and at the end you time yourself on both versions.',
     date: '2026-11-29',
@@ -68,5 +74,8 @@ export const pieces: Piece[] = [
     alt: 'An isometric box filled with small tiles, one group of them amber, with an owl sitting on its corner',
   },
 ];
+
+/** the pieces shown on the /lab index */
+export const listed = pieces.filter((p) => p.listed !== false);
 
 export const fmtDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

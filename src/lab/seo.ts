@@ -3,7 +3,7 @@
 // answers, an FAQPage node; the index gets a list of the pieces.
 // The layout (layouts/Home.astro) adds these to the page's JSON-LD beside the organisation and the site.
 // Keep `teaches` and `about` to things the page really shows: answer engines quote them.
-import { pieces } from './pieces';
+import { pieces, listed } from './pieces';
 
 type Node = Record<string, unknown>;
 
@@ -82,7 +82,8 @@ export function indexSchema(origin: string): Node[] {
       publisher: { '@id': `${origin}/#organization` },
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: pieces.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: `${origin}${p.href}` })),
+        // only what the index page shows
+        itemListElement: listed.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: `${origin}${p.href}` })),
       },
     },
     crumbs(origin, [
