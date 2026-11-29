@@ -275,3 +275,20 @@ html.film .cw-cap .chip[hidden] {
     display: inline;
   }
 }
+/* wide film: give the desk most of the frame so its figures read at video size */
+@media (min-width: 900px) {
+  html.film .rs-story-grid {
+    width: auto;
+    max-width: none;
+    margin: 0 4vw 0 0;
+    grid-template-columns: minmax(0, 0.58fr) minmax(0, 1.42fr);
+    gap: 0;
+  }
+  html.film .cw-cap {
+    left: 4vw;
+    width: 22vw;
+  }
+  html.film .cw-cap-h {
+    font-size: 34px;
+  }
+}
