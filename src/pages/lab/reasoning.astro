@@ -15,52 +15,51 @@ const piece = pieces.find((p) => p.href === '/lab/reasoning')!;
 const steps = [
   {
     chip: 'Quick answer',
-    h: 'It matched the wrong numbers.',
-    p: 'The invoice bills for 12 units. The purchase order also says 12. The model sees the match and recommends approval. Our rule asks how many arrived. That number is on the warehouse receipt.',
+    h: 'The answer looks right at a glance.',
+    p: 'The model finds 12 on the invoice and 12 on the purchase order. It marks the invoice ready. Your reviewer still has to find the receipt and check what arrived. That was the work we wanted to save.',
   },
   {
     chip: 'More reasoning',
-    h: 'This time, it reads the receipt.',
-    p: 'The receipt shows 10. Subtract that from the 12 billed and you have 2 units unaccounted for. The invoice should wait. Some reasoning models can spend more computation on intermediate steps before answering. Here, that extra step changes the decision.',
+    h: 'The receipt changes the decision.',
+    p: 'Twelve billed minus ten received leaves two units to resolve. That’s LLM reasoning in this example. The model combines two facts to reach a conclusion. Some models can spend more computation on steps like this before answering. We’d test whether that extra work catches the exceptions your team sees.',
   },
   {
     chip: 'Missing evidence',
-    h: 'Take the receipt away.',
-    p: 'The invoice and the order still say 12. How many arrived is now unknown. A useful answer asks for the receipt or sends the invoice to someone who can find it.',
+    h: 'Who tracks down a missing receipt?',
+    p: 'Take the receipt out of the system and the delivery count is unknown. We’d send that invoice to the person who owns the exception, with the order number and the missing document named. They can see what to do next without reading a chat transcript.',
   },
   {
     chip: 'Verification',
-    h: 'Let the app do the maths.',
-    p: 'Use the model to read the supplier’s email. Have the app fetch the warehouse receipt for that same order and apply the rule in code. With 12 billed and only 10 received, the app holds the invoice. A missing receipt goes to a person.',
+    h: 'Put your approval rule in the app.',
+    p: 'We’d use the model to read the supplier’s email and pull out the invoice details. Then the app would match the order and receipt in your system, apply your policy, and show the reviewer why it held the invoice. Your team keeps the final sign-off.',
   },
 ];
 
 const notes = [
   {
-    h: 'Give more time to the hard cases',
-    p: 'Extra computation can help a model work through a tricky request. It can also add cost and delay. Compare a quick answer with more reasoning on the same real cases. Include the exceptions your team actually sees.',
+    h: 'Start with the queue your team knows',
+    p: 'We’d ask for routine invoices and the ones your team had to chase. Include a delivery split across two receipts and a receipt filed against the wrong order. Your team tells us what the right outcome was before we run a model.',
+  },
+  {
+    h: 'Make the pilot earn its place',
+    p: 'We’d run the same cases through your current process and the proposed workflow. Did it save review time? How many exceptions slipped through? Include the model bill, the wait and the time a person spends fixing mistakes when you work out what each correctly handled case costs.',
+  },
+  {
+    h: 'Pay for more reasoning where it helps',
+    p: 'A clean match can follow a rule. An email covering three deliveries might need a model to work out which items go with which order. We’d test whether a longer run improves those harder cases enough to justify the cost and wait.',
     source: { url: 'https://arxiv.org/abs/2408.03314', label: 'Snell et al. on inference-time compute' },
   },
   {
-    h: 'Put clear rules in the app',
-    p: 'When you have a trusted record and a rule you can express in code, let the app enforce the rule. Leave messy work like interpreting a supplier’s email to the model. Define where the app should hand a case to a person.',
-  },
-  {
-    h: 'Measure the work it gets right',
-    p: 'Ask how many cases each approach handles correctly, how many exceptions it misses and how many cases still land on someone’s desk. Measure the wait and the cost per correctly handled case, including review time.',
-  },
-  {
-    h: 'Show the evidence behind the call',
-    p: 'Give the reviewer the invoice, the receipt and the rule that triggered the hold. A model’s written explanation can leave out what influenced its answer.',
-    source: { url: 'https://arxiv.org/abs/2305.04388', label: 'Turpin et al. on chain-of-thought explanations' },
+    h: 'Give your team a decision it can check',
+    p: 'A reviewer should be able to open the invoice and matched receipt and see the exact rule that triggered the hold. We’d put the rule and its tests in the code your team owns so it can change the policy later and rerun the same cases.',
   },
 ];
 
 const faq = [
-  { q: 'What is LLM reasoning?', a: 'It is what a language model does when it combines facts or works through steps to produce an answer. Here, the invoice says 12 and the receipt says 10. Working out that 2 units are unaccounted for is the reasoning step.' },
-  { q: 'What does a reasoning model do with more time?', a: 'Some models can spend more computation on intermediate steps before returning an answer. That can help them account for more constraints or check a candidate solution. Results depend on the model and the task.' },
-  { q: 'What if a fact the model needs is missing?', a: 'The app can retrieve the fact from a trusted source, ask the user for it, or send the case to a person. In this example, a missing receipt sends the invoice to review.' },
-  { q: 'How do I tell if more reasoning is worth paying for?', a: 'Try both approaches on the same real cases. Compare correct decisions, missed exceptions, the share that needs human review, response time and the cost per correctly handled case.' },
+  { q: 'What is LLM reasoning here?', a: 'A large language model uses facts to work out an answer. The invoice says 12 and the receipt says 10. Working out that two units need to be accounted for is the reasoning step.' },
+  { q: 'Which decisions would you give to the model?', a: 'We’d start with work that calls for interpreting language, like reading a supplier’s email and identifying the orders it refers to. The app can apply rules you already have, such as holding an invoice when the receipt covers fewer units.' },
+  { q: 'How do I tell if a reasoning model is worth the cost?', a: 'Run it on the cases your team handles today. Compare missed exceptions, time spent on review, response time and cost per correctly handled case. Use those numbers to decide where giving the model more time earns its place.' },
+  { q: 'What would Ergon Labs need to scope a pilot?', a: 'Start with one workflow, a few representative cases and their outcomes, and the person who owns exceptions. We use those to define what the pilot needs to do and how we’ll measure it.' },
 ];
 
 const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
@@ -76,7 +75,7 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
 ---
 
 <Home
-  title={`${piece.title} — Ergon Labs`}
+  title={`${piece.title} LLM reasoning in production — Ergon Labs`}
   description={piece.blurb}
   image={piece.image}
   imageAlt={piece.alt}
@@ -92,7 +91,7 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
           <article class="rs-step on" data-step>
             <a class="chip" href="/lab">Ergon Labs · AI</a>
             <h1>{piece.title}</h1>
-            <p class="lede">A large language model (LLM) reasons when it uses facts to work out an answer. An invoice bills for {billed} units. The warehouse received {cases[0].received}. Should the invoice go to approval?</p>
+            <p class="lede">Your supplier billed for {billed} units. Your warehouse logged {cases[0].received}. The AI says the invoice is ready. If someone has to catch that mistake every time, how much work has the AI saved?</p>
             <p class="cw-hint"><span></span>Scroll to follow the decision. <a href="#sandbox">Try it yourself</a></p>
           </article>
 
@@ -118,8 +117,8 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
     <section class="cw-box dk" id="sandbox" data-reasoning-sandbox>
       <div class="wrap">
         <div class="cw-box-head">
-          <h2>Run it yourself.</h2>
-          <p class="lede">The invoice always bills for {billed} units. Change what arrived, pick who makes the decision, then watch which facts they use.</p>
+          <h2>Give the AI a harder case.</h2>
+          <p class="lede">Try a partial delivery or take the receipt away. Run each approach on the same invoice and see what your team would still have to check.</p>
         </div>
 
         <div class="rs-sandbox">
@@ -148,7 +147,7 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
           <ReasoningDesk />
         </div>
 
-        <p class="cw-fine">The model runs here are scripted examples. The app rule checks the quantities you select. The steps illustrate the decisions a system might make.</p>
+        <p class="cw-fine">The model runs are scripted. The app rule checks the receipt you select.</p>
         <noscript><p class="cw-fine">Enable JavaScript to run the walkthrough and sandbox.</p></noscript>
       </div>
     </section>
@@ -156,8 +155,8 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
     <section class="sec alt cw-left" id="evaluation">
       <div class="wrap">
         <div class="head">
-          <h2>What to test before you buy or build</h2>
-          <p class="lede">Try the same cases in each setup and compare what happens to the people doing the work.</p>
+          <h2>What we’d prove with your team</h2>
+          <p class="lede">At Ergon Labs, we start with a decision your team makes today and agree how we’ll tell if the new workflow is better.</p>
         </div>
         <div class="cw-notes rs-notes">
           {notes.map((note) => (
@@ -171,7 +170,7 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
     </section>
 
     <Faq items={faq} />
-    <Closing />
+    <Closing line="Bring us a case your team had to fix." />
   </main>
 
   <Footer />

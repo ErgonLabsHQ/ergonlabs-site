@@ -130,6 +130,9 @@ if (sandbox && sandboxDesk) {
     run.textContent = 'Restart run';
     status.textContent = '';
     desk.play(mode, invoice, true);
+    if (mobile() && sandboxDesk.getBoundingClientRect().bottom > innerHeight) {
+      sandboxDesk.scrollIntoView({ block: 'center', behavior: desk.scene.reduce ? 'instant' : 'smooth' });
+    }
   });
   // Firefox can restore radio selections when navigating back to this page.
   window.addEventListener('pageshow', (event) => { if (!event.persisted) reset(); });

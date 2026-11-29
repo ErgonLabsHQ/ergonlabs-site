@@ -18,8 +18,8 @@ export interface Piece {
 export const pieces: Piece[] = [
   {
     href: '/lab/reasoning',
-    title: 'How does an LLM reason?',
-    blurb: 'Watch a model read an invoice, miss a clue and change its answer. Then run the same case yourself and see what changes when the app checks the records.',
+    title: 'Should AI approve this invoice?',
+    blurb: 'Your supplier billed for 12 units. Your warehouse logged 10. See how an AI assistant handles the mismatch and how we’d test the workflow with your team.',
     date: '2026-11-29',
     topic: 'AI',
     kind: 'Interactive',
