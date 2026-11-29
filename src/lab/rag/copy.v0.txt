@@ -1,0 +1,64 @@
+// /lab/rag: the story copy as first written (2026-11-30), before the humanize pass and the second check.
+// Values in ${...} are filled in from src/lab/rag/library.ts when the page is built.
+
+intro.h: Why the AI quoted the wrong page.
+intro.p: An assistant that answers from your documents has to find the right passage first. Scroll to watch one question get looked up, and three ways the lookup goes wrong.
+
+const steps = [
+  {
+    chip: 'The cut',
+    h: 'First the handbook is cut into slips.',
+    p: [
+      `The model has never read your handbook, and all ${HANDBOOK.length} sentences won't go into every request. So the app cuts it into slips, ${spell(words.size)} sentences each, and files each slip in its own drawer.`,
+      "The amber card marks the drawer that holds the answer to a question that's about to arrive. The cutter doesn't know that. It cuts wherever it lands.",
+    ],
+  },
+  {
+    chip: 'The question',
+    h: 'A customer writes in about a cracked kettle.',
+    p: [
+      `"${Q.text}"`,
+      'The handbook answers that in two sentences. They say "damaged" and "refunded". The customer said "cracked" and "money back".',
+    ],
+  },
+  {
+    chip: 'Search by words',
+    h: 'The search finds the wrong page.',
+    p: [
+      "Each drawer slides out as far as its slip shares words with the question. The right slip shares none. A slip about descaling a kettle shares one, so it comes out furthest.",
+      `The best ${spell(words.k)} go to the model, and it answers from what it was given: "${byWords.answer}" It didn't make that up. It quoted the wrong page.`,
+    ],
+  },
+  {
+    chip: 'Search by meaning',
+    h: 'Now match what the words mean.',
+    p: [
+      'An embedding model turns every slip into numbers that put "cracked" near "damaged" and "money back" near "refunded". Search by those and the amber drawer comes out furthest.',
+      'The model gets both sentences and gives the right answer, photo included.',
+    ],
+  },
+  {
+    chip: 'A different cut',
+    h: 'Then someone changes the slip size.',
+    p: [
+      'Three sentences a slip instead of two. The cut now falls between "can be refunded" and "send us a photo first".',
+      'The first half still matches. The second half says "it" and "one", which mean nothing without the sentence before, so its drawer stays shut. The customer hears yes, and nothing about the photo.',
+    ],
+  },
+  {
+    chip: 'An old page',
+    h: 'And nobody deleted the 2023 policy.',
+    p: [
+      "It says 14 days, not 30. It also happens to use the customer's own words, so it matches better than the current page.",
+      'Search ranks by match. It has no idea which page is still true. The model says 14 days.',
+    ],
+  },
+  {
+    chip: 'Keep score',
+    h: 'So measure it.',
+    p: [
+      `Fix one question by eye and you break another. We wrote ${spell(of)} questions and noted which passage each answer should come from. Word search gets ${scores[0].g.right} right, meaning gets ${scores[1].g.right}, and both together get ${scores[2].g.right}.`,
+      `Both searches with ${spell(best.k)} slips of ${spell(best.size)} sentences gets all ${spell(scores[3].g.right)}. The model then reads ${best.k * best.size} sentences a question instead of ${words.k * words.size}, and you pay for every one.`,
+    ],
+  },
+];

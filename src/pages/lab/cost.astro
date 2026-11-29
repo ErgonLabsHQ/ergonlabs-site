@@ -1,0 +1,341 @@
+---
+// Lab piece: "What one AI answer costs". One support request printed as a till receipt, line by line: what
+// the model reads, what it writes, the total, then a month of them on a spike and what retries, caching,
+// trimming and routing do to the pile.
+// Scene code: src/lab/cost (bill.ts = the sums, till.ts = the till and its paper, page.ts = this page). The
+// story is scrubbed by the scroll: the section is tall, the stage is pinned, and the captions swap in place
+// (the shared classes for that form are in styles/lab-loop.css).
+// `?film` hides the page furniture so the same scene can be captured for video.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
+import '../../styles/lab.css';
+import '../../styles/lab-loop.css';
+import '../../styles/lab-cost.css';
+import { price, perMonth, cents, dollars, DEFAULTS, PARTS, CACHED, EASY, KEEP } from '../../lab/cost/bill';
+
+// the numbers in the copy come from the same sums the page draws, so they cannot drift apart
+const plain = price();
+const fixed = PARTS.filter((p) => p.fixed).reduce((n, p) => n + p.tokens, 0);
+const question = PARTS.find((p) => p.key === 'question')!.tokens;
+const history = PARTS.find((p) => p.key === 'history')!.tokens;
+const reply = plain.lines.find((l) => l.out)!;
+const top = plain.lines.find((l) => l.key === plain.top)!;
+const tokens = plain.read + plain.written;
+const outTimes = DEFAULTS.rates.largeOut / DEFAULTS.rates.largeIn;
+const smallTimes = Math.round(DEFAULTS.rates.largeIn / DEFAULTS.rates.smallIn);
+const fraction = ({ 2: 'half', 4: 'quarter', 5: 'fifth', 10: 'tenth', 12: 'twelfth', 20: 'twentieth' } as Record<number, string>)[smallTimes] ?? `1/${smallTimes}`;
+const pct = (n: number) => Math.round(n * 100);
+const month = perMonth();
+const retried = perMonth({ retry: 0.1 });
+const cached = price({ cache: true });
+const lean = price({ cache: true, trim: true });
+const after = price({ cache: true, trim: true, model: 'route' });
+const monthAfter = perMonth({ retry: 0.1, cache: true, trim: true, model: 'route' });
+const perDay = DEFAULTS.perDay.toLocaleString('en-US');
+const n = (x: number) => x.toLocaleString('en-US');
+
+// The copy as first written, before the humanize pass and the second check, is in src/lab/cost/copy.v0.txt
+const steps = [
+  {
+    chip: 'Sent every time',
+    h: 'The bill starts before the customer types.',
+    p: [
+      `Every request carries the app's instructions and a description of the tools the model may use. Here that's ${n(fixed)} tokens, the same on every request.`,
+      'A token is a piece of a word. Providers charge by the token, for what the model reads and for what it writes.',
+    ],
+  },
+  {
+    chip: 'This conversation',
+    h: 'Then everything this customer needs.',
+    p: [
+      `The chat so far, the help pages the app looked up, and last of all the question. The question is ${question} tokens. The rest of what's sent comes to ${n(plain.read - question)}.`,
+      'The model reads all of it again on every request, because it remembers nothing between them.',
+    ],
+  },
+  {
+    chip: 'The reply',
+    h: 'Writing costs more than reading.',
+    p: [
+      `At these example rates a written token costs ${outTimes} times as much as a read one.`,
+      `So the reply is ${pct(reply.tokens / tokens)}% of the tokens but ${pct(reply.cost / plain.total)}% of the bill.`,
+    ],
+  },
+  {
+    chip: 'Total',
+    h: `${cents(plain.total)}¢ for one answer.`,
+    p: [
+      `The amber line is the biggest: the ${top.label.toLowerCase().replace('looked up', 'the app looked up')}. The question barely shows.`,
+      'That looks like nothing, until you count the requests.',
+    ],
+  },
+  {
+    chip: 'A month',
+    h: 'Now multiply.',
+    p: [
+      `At ${perDay} requests a day, that receipt comes to $${dollars(month)} a month. Each sheet on the spike is one day.`,
+      'The dotted outline marks that height, so you can see what the next steps do to it.',
+    ],
+  },
+  {
+    chip: 'Retries',
+    h: 'Send it again, pay again.',
+    p: [
+      "Sometimes the app gives up waiting, or the model returns something the app can't use. The app sends the whole request again, and you pay for both. A call the provider itself rejects is usually free.",
+      `If one request in ten is sent again, the month costs $${dollars(retried - month)} more.`,
+    ],
+  },
+  {
+    chip: 'Caching',
+    h: 'Pay less for the part that never changes.',
+    p: [
+      `The instructions and the tool definitions are identical every time. Many providers bill repeat reads of that part at a fraction of the price. With some you mark it, with others it's automatic. Here the fraction is ${pct(CACHED)}%.`,
+      `${cents(plain.total)}¢ becomes ${cents(cached.total)}¢.`,
+    ],
+  },
+  {
+    chip: 'Trimming',
+    h: 'Stop resending the whole chat.',
+    p: [
+      `Keep the last few turns and a short summary of the rest. The chat line drops from ${n(history)} tokens to ${n(KEEP)}.`,
+      'Cut too much and the model forgets what the customer said. You find out how much is safe by testing.',
+    ],
+  },
+  {
+    chip: 'Routing',
+    h: 'Send the easy ones to a smaller model.',
+    p: [
+      `"Where is my order?" doesn't need the largest model. Here ${pct(EASY)}% of requests go to a small one at a ${fraction} of the price.`,
+      'That only saves money if the small model still gets them right.',
+    ],
+  },
+  {
+    chip: 'After',
+    h: `${cents(after.total)}¢ on average, down from ${cents(plain.total)}¢.`,
+    p: [
+      `Same traffic, ${pct(1 - after.total / plain.total)}% less, as long as the small model holds up on the easy ones. Caching and trimming alone take it to ${cents(lean.total)}¢.`,
+      `The month falls from $${dollars(retried)} to $${dollars(monthAfter)}. None of that needed a new tool. Someone had to read the receipt.`,
+    ],
+  },
+];
+
+const left: { h: string; p: string; link?: { href: string; text: string } }[] = [
+  {
+    h: 'The request and the rates are examples',
+    p: "We picked the token counts to look like an ordinary support request, and round rates that aren't any provider's list. Every model has its own prices and they change, so put yours into the sandbox.",
+  },
+  {
+    h: 'The savings have costs of their own',
+    p: "Writing a block to the cache can cost more than a normal read, and the block expires if nothing uses it for a while. Summarising a chat is one more model call. So is deciding which requests are easy.",
+  },
+  {
+    h: 'Agents multiply all of this',
+    p: 'An agent makes several model calls for one request, and each call reads the conversation again from the top.',
+    link: { href: '/lab/agent-loop', text: 'See the loop' },
+  },
+  {
+    h: 'Count the requests that were solved',
+    p: "A cheap answer that's wrong isn't cheap: a person has to step in. Divide the bill by the requests that needed nobody.",
+    link: { href: '/lab/reasoning', text: 'See it on one workflow' },
+  },
+];
+
+// shown at the end of the page (components/lab/Faq.astro) and repeated as FAQPage markup, so keep every
+// answer true to what the page itself shows
+const faq = [
+  {
+    q: 'How much does one AI answer cost?',
+    a: `It depends on how many tokens the model reads and writes, and on the model's rates. The support answer on this page reads ${n(plain.read)} tokens and writes ${n(plain.written)}, which comes to ${cents(plain.total)} cents at the example rates used here. Both the request and the rates are examples.`,
+  },
+  {
+    q: 'Why is the reply such a large share of the bill?',
+    a: `Providers charge more for the tokens a model writes than for the ones it reads. At the example rates here a written token costs ${outTimes} times a read one, so a reply that is ${pct(reply.tokens / tokens)}% of the tokens is ${pct(reply.cost / plain.total)}% of the cost.`,
+  },
+  {
+    q: 'What is prompt caching?',
+    a: `Providers can bill repeat reads of the part of a request that is identical every time, such as the instructions and the tool definitions, at a fraction of the normal rate. With some you mark that part, with others it is automatic. On this page the fraction is ${pct(CACHED)}%.`,
+  },
+  {
+    q: 'How do you lower the cost of an AI feature?',
+    a: 'Cache the part of the request that never changes, stop resending the whole conversation, send easy requests to a smaller model and cut the number of requests that have to be sent again. Then check the answers are still right, because a wrong one costs a person\'s time.',
+  },
+];
+
+// search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
+import { pieces as labPieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+const piece = labPieces.find((p) => p.href === '/lab/cost')!;
+const schema = pieceSchema('/lab/cost', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['LLM cost', 'Tokens', 'Prompt caching', 'Model routing'],
+  faq,
+  teaches: [
+    'A request to a language model is billed by the token, for everything the model reads and everything it writes.',
+    "Most of what the model reads is not the user's question: it is instructions, tool definitions, earlier chat and documents the app looked up.",
+    'Written tokens are priced higher than read tokens, so a short reply can be a large share of the bill.',
+    'A request that is sent again after an unusable reply is paid for twice.',
+    'Caching the unchanging part of a request, trimming the chat history and routing easy requests to a smaller model each lower the cost per request.',
+  ],
+});
+---
+
+<Home
+  title="What one AI answer costs: LLM cost, line by line — Ergon Labs"
+  description="One AI support answer printed as a receipt: what the model reads, what it writes, what a month of them costs, and what caching, trimming and routing take off the bill."
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="cw-main">
+    <section class="rg ct dk" data-ct data-scrub="0.054,0.141,0.24,0.322,0.402,0.5,0.609,0.71,0.801,0.9,0.99">
+      <div class="rg-stage" data-stage>
+        <canvas class="rg-canvas" data-canvas aria-hidden="true"></canvas>
+
+        <!-- the running totals, top right -->
+        <dl class="ct-meter" aria-hidden="true">
+          <div>
+            <dt>This request</dt>
+            <dd data-once>0.00¢</dd>
+          </div>
+          <div data-month-row style="opacity:0">
+            <dt>A month at {perDay} a day</dt>
+            <dd data-month>$0</dd>
+          </div>
+        </dl>
+
+        <div class="rg-caps">
+          <article class="rg-cap rg-first" data-part>
+            <a class="chip" href="/lab">Ergon Labs</a>
+            <h1>What one AI answer costs.</h1>
+            <p class="lede">
+              One support question, printed as a receipt. Scroll through each line, then see what a month of
+              them adds up to. The request and the rates are examples. You can put in your own at the end.
+            </p>
+            <p class="cw-hint"><span></span>Scroll, or <a href="#sandbox">go to the sandbox</a></p>
+          </article>
+          {
+            steps.map((s) => (
+              <article class="rg-cap" data-part>
+                <span class="chip">{s.chip}</span>
+                <h2>{s.h}</h2>
+                {s.p.map((t) => <p>{t}</p>)}
+              </article>
+            ))
+          }
+        </div>
+
+        <i class="rg-rail" aria-hidden="true"><i data-rail></i></i>
+        <!-- film capture only (?film): the line being spoken -->
+        <div class="cw-cap" data-cap aria-hidden="true">
+          <span class="chip" data-cap-chip hidden></span>
+          <p class="cw-cap-h" data-cap-h></p>
+          <p class="cw-cap-sub" data-cap-sub hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-box dk" id="sandbox" data-sandbox>
+      <div class="wrap">
+        <div class="cw-box-head">
+          <h2>Now price your own.</h2>
+          <p class="lede">
+            Same request, your numbers. Type in your rates, set your traffic and switch the savings on and off.
+          </p>
+        </div>
+
+        <div class="cw-controls">
+          <div class="cw-modes" role="radiogroup" aria-label="Model">
+            <span>Model</span>
+            <button type="button" role="radio" aria-checked="true" data-sb-model="large">Large</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-model="small">Small</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-model="route">Route easy ones</button>
+          </div>
+          <div class="cw-modes">
+            <button type="button" role="switch" aria-checked="false" data-sb-cache>Cache the fixed part</button>
+            <button type="button" role="switch" aria-checked="false" data-sb-trim>Trim the chat</button>
+          </div>
+          <label class="cw-range">
+            <span>Sent again <b data-sb-retry-out>0%</b></span>
+            <input type="range" min="0" max="30" step="5" value="0" data-sb-retry />
+          </label>
+          <label class="cw-range">
+            <span>Requests a day <b data-sb-day-out>5,000</b></span>
+            <input type="range" min="0" max="6" step="1" value="3" data-sb-day />
+          </label>
+          <label class="cw-range">
+            <span>Solved without a person <b data-sb-solved-out>90%</b></span>
+            <input type="range" min="50" max="100" step="5" value="90" data-sb-solved />
+          </label>
+        </div>
+
+        <div class="ct-rates">
+          <span>Your rates, in $ per million tokens</span>
+          <label>Large, read <input type="number" min="0" step="0.05" value={DEFAULTS.rates.largeIn} data-sb-rate="largeIn" inputmode="decimal" /></label>
+          <label>Large, written <input type="number" min="0" step="0.05" value={DEFAULTS.rates.largeOut} data-sb-rate="largeOut" inputmode="decimal" /></label>
+          <label>Small, read <input type="number" min="0" step="0.05" value={DEFAULTS.rates.smallIn} data-sb-rate="smallIn" inputmode="decimal" /></label>
+          <label>Small, written <input type="number" min="0" step="0.05" value={DEFAULTS.rates.smallOut} data-sb-rate="smallOut" inputmode="decimal" /></label>
+        </div>
+
+        <div class="cw-lab">
+          <div class="cw-chat ct-panel">
+            <p class="ct-panel-h">One request</p>
+            <ol class="ct-slip" data-sb-slip aria-live="polite"></ol>
+            <ul class="ct-sums" data-sb-sums aria-live="polite"></ul>
+            <div class="cw-quick lp-go">
+              <button type="button" data-sb-print>Print it again</button>
+            </div>
+          </div>
+          <div class="cw-stage cw-stage-box" data-sb-stage>
+            <canvas class="rg-canvas" data-sb-canvas aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <p class="cw-fine">
+          The token counts and the rates you start with are examples, not a measured request or a provider's
+          price list. A smaller model usually solves fewer requests, and this page can't know how many, so set
+          "solved without a person" to what you measure.
+        </p>
+      </div>
+    </section>
+
+    <section class="sec alt cw-left">
+      <div class="wrap">
+        <div class="head">
+          <h2>What a real bill adds</h2>
+          <p class="lede">This page prices one made-up request. Four things to know before you price a real one.</p>
+        </div>
+        <div class="cw-notes">
+          {
+            left.map((note) => (
+              <div class="card">
+                <h3>{note.h}</h3>
+                <p>
+                  {note.p}
+                  {note.link && (
+                    <>
+                      {' '}
+                      <a class="ct-more" href={note.link.href}>{note.link.text}</a>
+                    </>
+                  )}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Faq items={faq} />
+
+    <Closing line="Bring us a bill you can't explain." />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import '../../lab/cost/page.ts';
+</script>

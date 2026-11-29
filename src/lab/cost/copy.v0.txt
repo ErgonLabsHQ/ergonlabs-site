@@ -1,0 +1,88 @@
+// /lab/cost: the story copy as first written (2026-11-30), before the humanize pass and the second check.
+// Numbers in ${...} are filled in from src/lab/cost/bill.ts when the page is built.
+
+intro.h: What one AI answer costs.
+intro.p: One support question, printed as a receipt. Scroll to see every line, then what a month of them comes to.
+
+const steps = [
+  {
+    chip: 'Sent every time',
+    h: 'The bill starts before the customer types.',
+    p: [
+      `Every request carries the app's instructions and a description of the tools the model may use. Here that's ${n(fixed)} tokens, and they're the same ones on every request.`,
+      'A token is a piece of a word. Models charge by the token, for reading and for writing.',
+    ],
+  },
+  {
+    chip: 'This conversation',
+    h: 'Then everything this customer needs.',
+    p: [
+      `The chat so far, the help pages the app looked up and, last, the question itself. The question is ${question} tokens. What's sent with it is ${n(plain.read - question)}.`,
+      'The model reads all of it from the top on every request. It keeps nothing in between.',
+    ],
+  },
+  {
+    chip: 'The reply',
+    h: 'Writing costs more than reading.',
+    p: [
+      `At these example rates a written token costs ${outTimes} times a read one.`,
+      `The reply is ${pct(reply.tokens / tokens)}% of the tokens and ${pct(reply.cost / plain.total)}% of the bill.`,
+    ],
+  },
+  {
+    chip: 'Total',
+    h: `${cents(plain.total)}¢ for one answer.`,
+    p: [
+      `The amber line is the biggest one: ${top.label.toLowerCase()}. It isn't the question and it isn't the answer.`,
+      'It looks like nothing. But nobody sends one request.',
+    ],
+  },
+  {
+    chip: 'A month',
+    h: 'Now multiply.',
+    p: [
+      `At ${perDay} requests a day, that receipt comes to $${dollars(month)} a month. Each sheet on the spike is one day.`,
+      'The dotted outline marks that height, so you can see what the next steps do to it.',
+    ],
+  },
+  {
+    chip: 'Retries',
+    h: 'A failed call is paid for twice.',
+    p: [
+      "The model times out, or returns something the app can't use, so the app sends the whole request again. Both attempts are billed.",
+      `If one request in ten is sent again, the month costs $${dollars(retried - month)} more.`,
+    ],
+  },
+  {
+    chip: 'Caching',
+    h: 'Pay less for the part that never changes.',
+    p: [
+      `The instructions and the tool definitions are identical every time. Many providers let you mark that part, and bill repeat reads at a fraction. Here it's ${pct(CACHED)}%.`,
+      `${cents(plain.total)}¢ becomes ${cents(cached.total)}¢.`,
+    ],
+  },
+  {
+    chip: 'Trimming',
+    h: 'Stop resending the whole chat.',
+    p: [
+      `Keep the last few turns and a short summary of the rest. The chat line drops from ${n(history)} tokens to ${n(KEEP)}.`,
+      'Cut too much and the model forgets what the customer said. How much is safe is something you test.',
+    ],
+  },
+  {
+    chip: 'Routing',
+    h: 'Send the easy ones to a smaller model.',
+    p: [
+      `"Where is my order?" doesn't need the largest model. Here ${pct(EASY)}% of requests go to a small one that costs ${smallTimes} times less to read.`,
+      'That only saves money if the small model still gets them right.',
+    ],
+  },
+  {
+    chip: 'After',
+    h: `${cents(after.total)}¢, down from ${cents(plain.total)}¢.`,
+    p: [
+      `Same question, same kind of answer, ${pct(1 - after.total / plain.total)}% less. The month falls from $${dollars(retried)} to $${dollars(monthAfter)}.`,
+      'Nothing here needed a new product. Someone had to read the receipt.',
+    ],
+  },
+];

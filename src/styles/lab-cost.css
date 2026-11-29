@@ -1,0 +1,199 @@
+/* Lab piece "What one AI answer costs" (/lab/cost). The scrubbed story (tall section, pinned stage, captions
+   that swap in place) comes from lab-loop.css and the sandbox frame from lab.css. This file holds what is
+   this piece's own: the running totals over the stage, the rates row and the itemised slip in the sandbox.
+   Square corners, hairlines, one amber. */
+
+.ct {
+  /* about one screen of scrolling per caption */
+  height: 1100vh;
+}
+
+/* ---------- the running totals ---------- */
+.ct-meter {
+  position: absolute;
+  top: 104px;
+  right: max(36px, (100vw - 1102px) / 2);
+  display: flex;
+  gap: 34px;
+  pointer-events: none;
+}
+.ct-meter div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  transition: opacity 0.2s;
+}
+.ct-meter dt {
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ct-meter dd {
+  font: 500 clamp(20px, 2.2vw, 28px) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ---------- sandbox: the rates ---------- */
+.ct-rates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 4.5px;
+  padding: 14px 20px;
+  background: var(--card);
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ct-rates > span {
+  color: var(--text);
+  margin-right: 6px;
+}
+.ct-rates label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ct-rates input {
+  width: 74px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 0;
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--text);
+  font: 500 12.5px/1 var(--mono);
+  outline: none;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.ct-rates input::-webkit-outer-spin-button,
+.ct-rates input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ct-rates input:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+/* ---------- sandbox: the slip ---------- */
+.ct-panel {
+  height: 560px;
+}
+.ct-panel-h {
+  padding: 18px 20px 12px;
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ct-slip,
+.ct-sums {
+  padding: 0 20px;
+}
+.ct-slip li,
+.ct-sums li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--text);
+}
+.ct-slip li i {
+  font: 700 9.5px/1 var(--font);
+  font-style: normal;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-left: 4px;
+}
+.ct-slip li em {
+  font: 500 11.5px/1 var(--mono);
+  font-style: normal;
+  color: var(--dim);
+}
+.ct-slip li b,
+.ct-sums li b {
+  font: 500 12.5px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+  text-align: right;
+}
+.ct-slip li.top b {
+  color: var(--amber);
+}
+.ct-sums {
+  flex: 1;
+  margin-top: 14px;
+}
+.ct-sums li {
+  grid-template-columns: 1fr auto;
+  color: var(--muted);
+}
+.ct-sums li b {
+  color: var(--text);
+}
+.ct-sums li.top {
+  color: var(--text);
+  border-top-color: var(--line-2);
+}
+.ct-sums li.top b {
+  font-size: 15px;
+}
+.ct-more {
+  color: var(--text);
+  border-bottom: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 899px) {
+  .ct-meter {
+    top: 76px;
+    right: 18px;
+    left: 18px;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .ct-meter div:first-child {
+    align-items: flex-start;
+  }
+  .ct-meter dt {
+    font-size: 9px;
+  }
+  .ct-meter dd {
+    font-size: 18px;
+  }
+  .ct-panel {
+    height: auto;
+  }
+  .ct-rates label {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- film capture (?film) ---------- */
+html.film .ct {
+  height: auto;
+}
+html.film .ct-meter {
+  top: 48px;
+  right: 60px;
+}
+@media (max-width: 899px) {
+  html.film .ct-meter {
+    top: auto;
+    bottom: 60px;
+    left: 24px;
+    right: 24px;
+  }
+}

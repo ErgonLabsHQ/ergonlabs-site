@@ -15,6 +15,24 @@ import puppeteer from 'puppeteer-core';
 const W = 1600;
 const H = 1040;
 const SHOTS = {
+  rag: {
+    at: 0.54,
+    hide: '.rg-caps, .rg-side, .rg-rail, .cw-bubble { opacity: 0 !important; }',
+    // the cabinet with its drawers out, the owl on top and the stand beside it
+    focus: () => {
+      const b = window.__rag.storyApi.cab.bounds();
+      return { x: b.x - 50, y: b.y - 40, w: b.w + 100, h: b.h + 90 };
+    },
+  },
+  cost: {
+    at: 0.5,
+    hide: '.rg-caps, .rg-rail, .ct-meter { opacity: 0 !important; }',
+    // the till with its receipt, and the month of receipts beside it
+    focus: () => {
+      const b = window.__cost.storyApi.till.bounds();
+      return { x: b.x - 60, y: b.y - 50, w: b.w + 120, h: b.h + 110 };
+    },
+  },
   'agent-loop': {
     at: 0.6,
     // opacity, not visibility: the caption that is showing sets its own visibility

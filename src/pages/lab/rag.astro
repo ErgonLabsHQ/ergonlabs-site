@@ -1,0 +1,310 @@
+---
+// Lab piece: "Why the AI quoted the wrong page". A shop handbook is cut into slips and filed in a card
+// catalogue; a question comes in, the drawers slide out as far as they match, and the best slips go to the
+// model. Then three things go wrong: the search matches words and not meaning, the cut splits the answer, and
+// an old page outranks the current one. It ends on a score over a fixed set of questions.
+// Scene code: src/lab/rag (library.ts = cutting and searching, cabinet.ts = the drawing, page.ts = this page).
+// The story is scrubbed by the scroll: the section is tall, the stage is pinned, and the captions swap in
+// place (the shared classes for that form are in styles/lab-loop.css).
+// `?film` hides the page furniture so the same scene can be captured for video.
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
+import '../../styles/lab.css';
+import '../../styles/lab-loop.css';
+import '../../styles/lab-rag.css';
+import { DEFAULTS, HANDBOOK, QUESTIONS, cut, search, grade, type Settings } from '../../lab/rag/library';
+
+// the results in the copy come from the same search the page runs, so they cannot drift apart
+const Q = QUESTIONS[0];
+const words: Settings = { ...DEFAULTS, mode: 'words' };
+const meaning: Settings = { ...DEFAULTS, mode: 'meaning' };
+const best: Settings = { size: 4, k: 4, mode: 'both', stale: false };
+const slips = cut(words).length;
+const byWords = search(Q, words);
+const scores = [
+  { name: 'Words', g: grade(words) },
+  { name: 'Meaning', g: grade(meaning) },
+  { name: 'Both', g: grade({ ...DEFAULTS, mode: 'both' }) },
+  { name: `Both, ${best.k} slips of ${best.size}`, g: grade(best) },
+];
+const of = QUESTIONS.length;
+const spell = (n: number) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][n] ?? String(n);
+
+// The copy as first written, before the humanize pass and the second check, is in src/lab/rag/copy.v0.txt
+const steps = [
+  {
+    chip: 'The cut',
+    h: 'First the handbook is cut into slips.',
+    p: [
+      `The model has never read your handbook, and a real one is too long to send with every request. Ours is ${HANDBOOK.length} sentences so you can see all of it. The app cuts it into slips of ${spell(words.size)} sentences and files each one in its own drawer.`,
+      `The amber card marks the drawer with the answer to a question that's about to arrive. The cutter doesn't know that. It cuts every ${spell(words.size)} sentences, wherever that falls.`,
+    ],
+  },
+  {
+    chip: 'The question',
+    h: 'A customer writes in about a cracked kettle.',
+    p: [
+      `"${Q.text}"`,
+      'The handbook answers that in two sentences. They say "damaged" and "refunded". The customer wrote "cracked" and "money back".',
+    ],
+  },
+  {
+    chip: 'Search by words',
+    h: 'The search finds the wrong page.',
+    p: [
+      'Each drawer slides out as far as its slip shares words with the question. The right slip shares none. A slip about descaling says "kettle" twice, so it comes out furthest.',
+      `The best ${spell(words.k)} go to the model. Ours answers from the top one: "${byWords.answer}" A real model might notice that page is off topic, but the second slip is about refunds, and that's enough for a confident wrong answer. Nothing was made up. The search handed over the wrong page.`,
+    ],
+  },
+  {
+    chip: 'Search by meaning',
+    h: 'Now match what the words mean.',
+    p: [
+      'An embedding model turns the question and every slip into numbers, and texts that mean the same thing land close together: "arrived cracked" near "damaged". Ours is a small hand-written table, explained further down. Search that way and the amber drawer comes out furthest.',
+      'The model gets both sentences and gives the right answer, photo included.',
+    ],
+  },
+  {
+    chip: 'A different cut',
+    h: 'Then someone changes the slip size.',
+    p: [
+      'Three sentences a slip instead of two. The cut now falls between "can be refunded" and "send us a photo first".',
+      'The first half still matches. The second half says "it" and "one", which mean nothing without the sentence before, so its drawer stays shut. The customer is told yes and never hears about the photo.',
+    ],
+  },
+  {
+    chip: 'An old page',
+    h: 'And nobody deleted the 2023 policy.',
+    p: [
+      "It says 14 days where the current page says 30. It also happens to use the customer's own words, so it matches better.",
+      "Search ranks by match. It can't tell which page is still true, so the model says 14 days.",
+    ],
+  },
+  {
+    chip: 'Keep score',
+    h: 'So measure it.',
+    p: [
+      `Fix one question by eye and you break another. So we wrote ${spell(of)} questions and noted which passage each answer should come from. Word search gets ${scores[0].g.right} right, meaning gets ${scores[1].g.right}, and both together get ${scores[2].g.right}.`,
+      `Meaning search misses "${QUESTIONS[2].text}" because a code has no meaning to match, only its letters. That's why real systems run both. With ${spell(best.k)} slips of ${spell(best.size)} sentences, both together get all ${spell(scores[3].g.right)}. The model then reads ${best.k * best.size} sentences a question, up from ${words.k * words.size}, and you pay for each.`,
+    ],
+  },
+];
+
+const left: { h: string; p: string; link?: { href: string; text: string } }[] = [
+  {
+    h: 'Our "meaning" search is a table',
+    p: 'A real system uses an embedding model trained on a great deal of text. Here a short hand-written table says which words are about the same thing. It works on this handbook and nowhere else.',
+  },
+  {
+    h: 'Slips usually overlap',
+    p: 'Real systems often repeat the end of one slip at the start of the next, or cut at headings, so an answer is less likely to be split in two.',
+  },
+  {
+    h: 'A second pass re-sorts the slips',
+    p: 'Many systems fetch twenty slips, then have a second model read each one against the question and put the best few on top.',
+  },
+  {
+    h: 'More slips, bigger bill',
+    p: 'Every slip handed over is read on every request, and reading is billed by the token.',
+    link: { href: '/lab/cost', text: 'See the receipt' },
+  },
+];
+
+// shown at the end of the page (components/lab/Faq.astro) and repeated as FAQPage markup, so keep every
+// answer true to what the page itself shows
+const faq = [
+  {
+    q: 'What is RAG?',
+    a: 'Retrieval-augmented generation. Before the model answers, the app searches your documents for the passages that best match the question and puts them into the request. The model is told to answer from those passages rather than from what it learned in training.',
+  },
+  {
+    q: 'Why does an AI assistant quote the wrong page?',
+    a: 'Because the search handed it the wrong passage. On this page a customer asks about a cracked kettle and money back. The right passage says "damaged" and "refunded", so a search by words misses it and returns a page about descaling a kettle. The model answers from what it was given.',
+  },
+  {
+    q: 'What is chunking, and why does it matter?',
+    a: 'Chunking is cutting documents into short passages before they are indexed. If a cut falls in the middle of an answer, the search can return one half without the other. On this page a three-sentence cut leaves out the rule that a photo is needed before a refund.',
+  },
+  {
+    q: 'How do you test a RAG system?',
+    a: `Write a set of real questions and note which passage each answer should come from. Run the set after every change and count how many are answered from the right passage. The set on this page has ${of} questions: word search gets ${scores[0].g.right} and meaning search gets ${scores[1].g.right}. Then read the answers too, because the right passage doesn't guarantee the right answer.`,
+  },
+];
+
+// search and answer-engine metadata (src/lab/seo.ts); `teaches` holds only what the page really shows
+import { pieces as labPieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+const piece = labPieces.find((p) => p.href === '/lab/rag')!;
+const schema = pieceSchema('/lab/rag', Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['Retrieval-augmented generation', 'RAG', 'Chunking', 'Semantic search', 'Evaluation'],
+  faq,
+  teaches: [
+    'In retrieval-augmented generation the app cuts documents into passages, searches them for each question and hands the best few to the model.',
+    'A search by shared words misses a passage that says the same thing in different words.',
+    'Where a document is cut matters: a cut through the middle of an answer can leave half of it out.',
+    'Search ranks passages by how well they match, not by whether they are still true, so an out-of-date page can win.',
+    'A fixed set of questions with the passage each should come from shows whether a change helped.',
+  ],
+});
+---
+
+<Home
+  title="Why the AI quoted the wrong page: how RAG works — Ergon Labs"
+  description="How retrieval-augmented generation works, and three ways it goes wrong, shown on one customer question: the wrong search, a bad cut and an old page."
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="cw-main">
+    <section class="rg rb dk" data-rb data-scrub="0.05,0.18,0.26,0.4,0.54,0.7,0.86,0.99">
+      <div class="rg-stage" data-stage>
+        <canvas class="rg-canvas" data-canvas aria-hidden="true"></canvas>
+
+        <div class="rg-caps">
+          <article class="rg-cap rg-first" data-part>
+            <a class="chip" href="/lab">Ergon Labs</a>
+            <h1>Why the AI quoted the wrong page.</h1>
+            <p class="lede">
+              An assistant that answers from your documents has to find the right passage first. Looking the
+              passage up and answering from it is called RAG, short for retrieval-augmented generation. Scroll
+              to watch one question get looked up, and three ways it goes wrong.
+            </p>
+            <p class="cw-hint"><span></span>Scroll, or <a href="#sandbox">go to the sandbox</a></p>
+          </article>
+          {
+            steps.map((s) => (
+              <article class="rg-cap" data-part>
+                <span class="chip">{s.chip}</span>
+                <h2>{s.h}</h2>
+                {s.p.map((t) => <p>{t}</p>)}
+              </article>
+            ))
+          }
+        </div>
+
+        <div class="rg-side" aria-hidden="true">
+          <p class="rg-side-h">What the model is handed</p>
+          <ol class="rg-tape" data-tape></ol>
+          <!-- the score, shown with the last caption -->
+          <dl class="rb-score">
+            {
+              scores.map((s) => (
+                <div>
+                  <dt>{s.name}</dt>
+                  <dd>
+                    <span>{s.g.rows.map((r) => <i class={r === 'right' ? 'on' : ''} />)}</span>
+                    <b>{s.g.right}/{s.g.of}</b>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="cw-bubble" data-bubble hidden><p data-bubble-text></p></div>
+        <i class="rg-rail" aria-hidden="true"><i data-rail></i></i>
+        <!-- film capture only (?film): the line being spoken -->
+        <div class="cw-cap" data-cap aria-hidden="true">
+          <span class="chip" data-cap-chip hidden></span>
+          <p class="cw-cap-h" data-cap-h></p>
+          <p class="cw-cap-sub" data-cap-sub hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-box dk" id="sandbox" data-sandbox>
+      <div class="wrap">
+        <div class="cw-box-head">
+          <h2>Now tune it.</h2>
+          <p class="lede">
+            Same handbook, {spell(of)} questions. Change the search, the cut and how many slips the model gets,
+            and watch the score. Getting one more right can cost you another.
+          </p>
+        </div>
+
+        <div class="cw-controls">
+          <div class="cw-modes" role="radiogroup" aria-label="Search by">
+            <span>Search by</span>
+            <button type="button" role="radio" aria-checked="false" data-sb-mode="words">Words</button>
+            <button type="button" role="radio" aria-checked="true" data-sb-mode="meaning">Meaning</button>
+            <button type="button" role="radio" aria-checked="false" data-sb-mode="both">Both</button>
+          </div>
+          <label class="cw-range">
+            <span>Sentences a slip <b data-sb-size-out>{DEFAULTS.size}</b></span>
+            <input type="range" min="1" max="6" step="1" value={DEFAULTS.size} data-sb-size />
+          </label>
+          <label class="cw-range">
+            <span>Slips to the model <b data-sb-k-out>{DEFAULTS.k}</b></span>
+            <input type="range" min="1" max="4" step="1" value={DEFAULTS.k} data-sb-k />
+          </label>
+          <div class="cw-modes">
+            <button type="button" role="switch" aria-checked="false" data-sb-stale>Leave the 2023 page in</button>
+          </div>
+        </div>
+
+        <div class="rb-board">
+          <p><b data-sb-tally>0 of {of}</b> answered from the right passage</p>
+          <div role="radiogroup" aria-label="Question" data-sb-board></div>
+        </div>
+
+        <div class="cw-lab">
+          <div class="cw-chat">
+            <ol class="rg-tape rg-tape-box" data-sb-log aria-live="polite"></ol>
+          </div>
+          <div class="cw-stage cw-stage-box" data-sb-stage>
+            <canvas class="rg-canvas" data-sb-canvas aria-hidden="true"></canvas>
+            <div class="cw-bubble" data-sb-bubble hidden><p data-sb-bubble-text></p></div>
+          </div>
+        </div>
+        <p class="cw-fine">
+          No language model runs on this page. The word search and the way the two rankings are merged are the
+          real methods, in small. The meaning search is a hand-written table standing in for an embedding
+          model, and the answers are picked by fixed rules from the slips that were found.
+        </p>
+      </div>
+    </section>
+
+    <section class="sec alt cw-left">
+      <div class="wrap">
+        <div class="head">
+          <h2>What a real system adds</h2>
+          <p class="lede">We kept this one small so you can follow it. Four things change in a real product.</p>
+        </div>
+        <div class="cw-notes">
+          {
+            left.map((note) => (
+              <div class="card">
+                <h3>{note.h}</h3>
+                <p>
+                  {note.p}
+                  {note.link && (
+                    <>
+                      {' '}
+                      <a class="rb-more" href={note.link.href}>{note.link.text}</a>
+                    </>
+                  )}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <Faq items={faq} />
+
+    <Closing line="Bring us the questions it gets wrong." />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import '../../lab/rag/page.ts';
+</script>

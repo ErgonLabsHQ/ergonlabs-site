@@ -1,0 +1,142 @@
+/* Lab piece "Why the AI quoted the wrong page" (/lab/rag). The scrubbed story (tall section, pinned stage,
+   captions that swap in place, the list on the right) comes from lab-loop.css and the sandbox frame from
+   lab.css. This file holds what is this piece's own: the slips in the list, the score and the question
+   buttons. Square corners, hairlines, one amber. */
+
+.rb {
+  /* about one screen of scrolling per caption */
+  height: 850vh;
+}
+
+/* ---------- the slips in the list ---------- */
+.rg-tape li.k-slip p {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+.rg-tape li.k-slip mark {
+  background: none;
+  color: var(--amber);
+}
+.rg-tape li.k-slip.holds span {
+  color: var(--amber);
+}
+.rg-tape li.k-slip.old p {
+  color: var(--muted);
+  text-decoration: underline dotted var(--line-2);
+  text-underline-offset: 3px;
+}
+.rg-tape li.k-answer.bad span {
+  color: var(--amber);
+}
+.rg-tape-box li.k-slip p {
+  font-size: 13.5px;
+}
+
+/* ---------- the score, with the last caption ---------- */
+.rb-score {
+  display: none;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2);
+}
+.scored .rb-score {
+  display: block;
+}
+.scored .rg-side .rg-tape {
+  max-height: min(34vh, 300px);
+}
+.rb-score div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 13px;
+}
+.rb-score dt {
+  font: 700 9.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.rb-score dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rb-score dd span {
+  display: flex;
+  gap: 3px;
+}
+.rb-score dd i,
+.rb-board button i {
+  width: 9px;
+  height: 9px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.rb-score dd i.on,
+.rb-board button.ok i {
+  background: var(--text);
+  box-shadow: none;
+}
+.rb-score dd b {
+  font: 500 12.5px/1 var(--mono);
+  color: var(--text);
+}
+
+/* ---------- sandbox: the questions and their score ---------- */
+.rb-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 4.5px;
+  padding: 14px 20px;
+  background: var(--card);
+}
+.rb-board p {
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rb-board p b {
+  font: 500 15px/1 var(--mono);
+  color: var(--text);
+  margin-right: 8px;
+}
+.rb-board > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4.5px;
+}
+.rb-board button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 10.5px/1 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  border: 0;
+  background: var(--card-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.rb-board button:hover {
+  background: var(--hover);
+}
+.rb-board button[aria-checked='true'] {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.rb-more {
+  color: var(--text);
+  border-bottom: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+/* ---------- film capture (?film) ---------- */
+html.film .rb {
+  height: auto;
+}

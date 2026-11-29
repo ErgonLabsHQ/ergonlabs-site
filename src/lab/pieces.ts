@@ -17,6 +17,28 @@ export interface Piece {
 
 export const pieces: Piece[] = [
   {
+    href: '/lab/rag',
+    title: 'Why the AI quoted the wrong page',
+    blurb: 'How RAG works, shown on one customer question. A handbook is cut into slips and filed in drawers, then a bad search, a bad cut and an old page each hand the model the wrong thing.',
+    date: '2026-11-30',
+    topic: 'AI',
+    kind: 'Interactive',
+    minutes: 4,
+    image: '/lab/rag.png',
+    alt: 'An isometric cabinet of small drawers, some pulled out, one with an amber card, an owl on top and paper slips flying to a stand beside it',
+  },
+  {
+    href: '/lab/cost',
+    title: 'What one AI answer costs',
+    blurb: 'One support answer printed as a receipt: what the model reads, what it writes and what a month of them comes to. Then switch on the savings, with your own rates.',
+    date: '2026-11-30',
+    topic: 'AI',
+    kind: 'Interactive',
+    minutes: 4,
+    image: '/lab/cost.png',
+    alt: 'An isometric till printing a long paper receipt with one amber line, an owl sitting on the till and a stack of receipts on a spike beside it',
+  },
+  {
     href: '/lab/reasoning',
     title: 'Should AI approve this invoice?',
     blurb: 'Your supplier billed for 12 units. Your warehouse logged 10. See how an AI assistant handles the mismatch and how we’d test the workflow with your team.',

@@ -1,0 +1,28 @@
+{
+  "voice": "takes: ElevenLabs Anass IXzIzGGcY9pbRlP9ETkI (eleven_v4)",
+  "tempo": 1.06,
+  "gap": 0.38,
+  "tail": 1.6,
+  "lines": [
+    { "say": "Why did the AI quote the wrong page?",
+      "cues": [[0, "to", 0, 0.01], [0, "cap", "", "Why the AI quoted the wrong page."]] },
+    { "say": "An assistant that answers from your documents has to find the right passage first.",
+      "cues": [[0, "cap", "", "It has to find the right passage first."]] },
+    { "say": "So the handbook is cut into slips, two sentences each, and every slip is filed in its own drawer.",
+      "cues": [[0, "cap", "The cut", "First the handbook is cut into slips."], [0, "to", 0.18, 6.5]] },
+    { "say": "A customer writes in. My kettle arrived cracked. Can I get my money back?",
+      "cues": [[0, "cap", "The question", "A customer writes in about a cracked kettle."], [0, "to", 0.26, 4.5]] },
+    { "say": "Search by words, and each drawer slides out as far as its slip shares words with the question. The right slip says damaged and refunded. It shares none. So the model is handed a page about descaling a kettle, and it quotes it.",
+      "cues": [[0, "cap", "Search by words", "The search finds the wrong page."], [0, "to", 0.4, 11]] },
+    { "say": "Search by meaning instead, and arrived cracked lands near damaged. The amber drawer comes out furthest, and the answer is right. On our page that search is a small table standing in for an embedding model.",
+      "cues": [[0, "cap", "Search by meaning", "Now match what the words mean."], [0, "to", 0.54, 8]] },
+    { "say": "Then someone changes the slip size. The cut now falls in the middle of the answer, and the half about sending a photo stays in its drawer.",
+      "cues": [[0, "cap", "A different cut", "Then someone changes the slip size."], [0, "to", 0.7, 9]] },
+    { "say": "And nobody deleted the old policy. It matches better than the current one. Search has no idea which page is still true.",
+      "cues": [[0, "cap", "An old page", "Nobody deleted the 2023 policy."], [0, "to", 0.86, 8.5]] },
+    { "say": "So keep score. Write down real questions, and the passage each answer should come from. Then count, after every change.",
+      "cues": [[0, "cap", "Keep score", "So measure it."], [0, "to", 0.99, 7]] },
+    { "say": "The interactive version is on our site. Go and tune it.",
+      "cues": [[0, "cap", "Ergon Labs", "Tune it yourself.", "ergonlabs.studio/lab/rag"]] }
+  ]
+}
