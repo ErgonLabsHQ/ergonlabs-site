@@ -1,0 +1,199 @@
+---
+import Home from '../../layouts/Home.astro';
+import Nav from '../../components/home/Nav.astro';
+import Footer from '../../components/home/Footer.astro';
+import Closing from '../../components/home/Closing.astro';
+import Faq from '../../components/lab/Faq.astro';
+import { pieces } from '../../lab/pieces';
+import { pieceSchema } from '../../lab/seo';
+import { billed, cases, compare, labels, recordSummary } from '../../lab/reasoning/invoice';
+import '../../styles/lab.css';
+import '../../styles/lab-reasoning.css';
+
+const piece = pieces.find((p) => p.href === '/lab/reasoning')!;
+const firstCase = cases[0];
+const notes = [
+  {
+    h: 'Start with a baseline',
+    p: 'Run the simplest viable setup on real examples with known outcomes. For invoices, include full deliveries, partial deliveries and missing receipts. Measure how often an exception slips through and how often a person has to step in.',
+  },
+  {
+    h: 'Spend more on the hard cases',
+    p: 'Give ambiguous requests more reasoning time if your evaluation shows it helps. Missing evidence needs a lookup or a handoff. Use a time or token budget so one difficult case cannot stall the rest of the queue.',
+  },
+  {
+    h: 'Price the work that gets done',
+    p: 'Compare the cost per correctly handled case, including model calls, tools and review time. Track p95 latency too, the time within which 95% of requests finish. A quality gain has to fit the wait your users can afford.',
+  },
+  {
+    h: 'Show the evidence people can check',
+    p: 'On a held invoice, show the receiving record, the policy and the two quantities. A generated explanation can leave out what actually influenced the answer.',
+    source: { url: 'https://arxiv.org/abs/2305.04388', label: 'Turpin et al. on chain-of-thought explanations' },
+  },
+];
+
+const faq = [
+  { q: 'What is LLM reasoning?', a: 'It is the ability to work through relationships, steps or constraints to arrive at an answer. Some models spend extra computation working through a request before returning a final answer. An app can also give a model several attempts and compare what comes back.' },
+  { q: 'Does a higher reasoning budget make an LLM more accurate?', a: 'It can, depending on the task and how the extra computation is used. Several answers can still share the same mistake. Test the change against examples from your own workflow and measure the added time and cost.' },
+  { q: 'What should an app check outside the model?', a: 'Anything it can verify from a trusted source or a clear rule. Here the app compares billed units with the receiving record. If that record is missing, a person gets the case.' },
+  { q: 'How do I know whether a reasoning model is worth paying for?', a: 'Compare it with your current workflow on the same cases. Track correct decisions, missed exceptions, the share that needs review, response times and cost per correctly handled case. Pay for extra reasoning where the gains justify the wait and cost.' },
+];
+
+const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonlabs.studio', {
+  about: ['Large language model reasoning', 'Inference-time compute', 'LLM evaluation', 'Deterministic verification'],
+  faq,
+  teaches: [
+    'Some reasoning models spend extra computation during a request, and an application can also generate multiple candidate answers.',
+    'Several drafts can agree on the same wrong answer, so check decisions against authoritative records where possible.',
+    'When required evidence is missing, an application can send the case to a person.',
+    'Evaluate extra reasoning on real cases using quality, review rate, latency and cost.',
+  ],
+});
+---
+
+<Home
+  title={`${piece.title} — Ergon Labs`}
+  description={piece.blurb}
+  image={piece.image}
+  imageAlt={piece.alt}
+  published={piece.date}
+  schema={schema}
+>
+  <Nav current="/lab" banner={false} />
+
+  <main class="cw-main rs-main">
+    <section class="rs-story dk">
+      <div class="wrap rs-hero">
+        <div class="rs-intro">
+          <a class="chip" href="/lab">Ergon Labs · AI</a>
+          <h1>{piece.title}</h1>
+          <p class="lede">An invoice bills for {billed} units. The warehouse has counted {firstCase.received}. Follow one decision through an LLM draft, three attempts and a check against the records.</p>
+          <p class="cw-hint">Scroll, or <a href="#sandbox">go to the sandbox</a></p>
+        </div>
+
+        <figure class="rs-exhibit" data-reasoning-cover>
+          <figcaption>Invoice check <span>Partial delivery</span></figcaption>
+          <div class="rs-grid">
+            {[
+              { name: 'Billed', count: billed },
+              { name: 'Received', count: firstCase.received },
+            ].map(({ name, count }) => (
+              <div class="rs-units">
+                <p>{name}<b>{count} units</b></p>
+                <div class="rs-tiles" aria-hidden="true">
+                  {Array.from({ length: billed }, (_, i) => <i class:list={{ missing: i >= count }}></i>)}
+                </div>
+              </div>
+            ))}
+            <div class="rs-hold"><span>{billed - firstCase.received} units unaccounted for</span><strong>{labels.hold}</strong></div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="wrap rs-steps">
+        <article>
+          <span class="chip">The draft</span>
+          <h2>The model puts the pieces together.</h2>
+          <p>An LLM can read the supplier’s email, pull out the quantities and propose what to do next. In our example the first draft marks the invoice ready because the billed quantity matches the purchase order. The order says what we asked for. The receiving record says what arrived.</p>
+        </article>
+        <article>
+          <span class="chip">More computation</span>
+          <h2>Give it more room to work.</h2>
+          <p>Some models can use more computation during a request to work through intermediate steps. That is inference-time compute. Another way to spend it is to generate several candidate answers and choose among them. Our sandbox uses that second approach. Its benefit in real systems depends on the task and how the extra work is used. <a href="https://arxiv.org/abs/2408.03314">Snell et al. on inference-time compute</a>.</p>
+        </article>
+        <article>
+          <span class="chip">The check</span>
+          <h2>Read the record that settles it.</h2>
+          <p>Look up the receiving record in the warehouse system. The rule is simple enough for code to apply in this example. Hold if the receipt covers fewer units than the invoice. Ask a person when the receipt is missing. Leave the final approval with the person who owns it.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cw-box dk" id="sandbox" data-reasoning>
+      <div class="wrap">
+        <div class="cw-box-head">
+          <h2>Change what arrived.</h2>
+          <p class="lede">The invoice always bills for {billed} units. Pick a receiving record and compare a single draft, a vote across three drafts and a check against the warehouse record.</p>
+        </div>
+
+        <fieldset class="cw-controls rs-controls">
+          <legend>Receiving record</legend>
+          {cases.map((invoice, i) => (
+            <label>
+              <input type="radio" name="receiving" value={invoice.id} checked={i === 0} aria-controls="reasoning-results" />
+              <span>{invoice.name}</span>
+            </label>
+          ))}
+        </fieldset>
+        <p class="rs-sr" role="status" data-case-status></p>
+
+        <div id="reasoning-results">
+          <p class="rs-record" data-record>{recordSummary(firstCase.received)}</p>
+          <div class="rs-results">
+            {compare(firstCase).map((run) => (
+              <article class="rs-result" data-result>
+                <h3>{run.name}</h3>
+                <p class="rs-work">{run.work}</p>
+                <p class="rs-outcome" data-field="result">{run.result}</p>
+                <p data-field="detail">{run.detail}</p>
+                <p class="rs-verdict" data-field="verdict">{run.verdict}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <p class="cw-fine">The drafts are scripted. The check runs on the sample records. Draft counts show the work requested in each approach.</p>
+        <noscript><p class="cw-fine">Enable JavaScript to switch receiving records.</p></noscript>
+      </div>
+    </section>
+
+    <section class="sec alt cw-left" id="evaluation">
+      <div class="wrap">
+        <div class="head">
+          <h2>Where the extra reasoning pays off</h2>
+          <p class="lede">Run the same cases through each setup before you decide what to put into production.</p>
+        </div>
+        <div class="cw-notes rs-notes">
+          {notes.map((note) => (
+            <article class="card">
+              <h3>{note.h}</h3>
+              <p>{note.p} {note.source && <a href={note.source.url}>{note.source.label}</a>}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <Faq items={faq} />
+    <Closing />
+  </main>
+
+  <Footer />
+</Home>
+
+<script>
+  import { cases, compare, recordSummary } from '../../lab/reasoning/invoice';
+
+  const sandbox = document.querySelector('[data-reasoning]');
+  const status = sandbox?.querySelector('[data-case-status]');
+  const record = sandbox?.querySelector('[data-record]');
+  const results = sandbox?.querySelectorAll('[data-result]');
+
+  function update() {
+    const selected = sandbox?.querySelector<HTMLInputElement>('input[name="receiving"]:checked');
+    const invoice = cases.find((item) => item.id === selected?.value);
+    if (!invoice || !record || !status || !results) return;
+    record.textContent = recordSummary(invoice.received);
+    const runs = compare(invoice);
+    runs.forEach((run, i) => {
+      for (const field of ['result', 'detail', 'verdict'] as const) {
+        results[i].querySelector(`[data-field="${field}"]`)!.textContent = run[field];
+      }
+    });
+    status.textContent = `${invoice.name}. Records check: ${runs[2].result}.`;
+  }
+
+  sandbox?.addEventListener('change', update);
+  window.addEventListener('pageshow', () => {
+    if (!sandbox?.querySelector('input[name="receiving"]:checked')?.hasAttribute('checked')) update();
+  });
+</script>

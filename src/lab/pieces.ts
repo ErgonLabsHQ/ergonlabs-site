@@ -17,6 +17,17 @@ export interface Piece {
 
 export const pieces: Piece[] = [
   {
+    href: '/lab/reasoning',
+    title: 'When should an LLM think longer?',
+    blurb: 'Put one invoice through three approaches to LLM reasoning. See where extra attempts help, what a records check catches, and how to decide what is worth paying for.',
+    date: '2026-11-29',
+    topic: 'AI',
+    kind: 'Interactive',
+    minutes: 4,
+    image: '/lab/reasoning.png',
+    alt: 'Rows of tiles compare 12 billed units with 10 received, leading to a hold on the invoice',
+  },
+  {
     href: '/lab/arrival',
     title: 'Design, taken apart',
     blurb: 'Short guides to how good interfaces get made: a screen you fix yourself, and motion you can drag through with your pointer.',

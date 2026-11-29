@@ -42,6 +42,19 @@ const SHOTS = {
       return { x: b.left - 8, y: b.top - 8, w: b.width + 16, h: b.height + 16 };
     },
   },
+  reasoning: {
+    at: 0,
+    hide: '.rs-intro { visibility: hidden; }',
+    focus: () => {
+      const b = document.querySelector('[data-reasoning-cover]').getBoundingClientRect();
+      // At 2.5×, even CSS coordinates land on whole pixels in the 1600×1040 image.
+      const w = 640;
+      const h = 416;
+      const x = 2 * Math.round((b.left + (b.width - w) / 2) / 2);
+      const y = 2 * Math.round((b.top + (b.height - h) / 2) / 2);
+      return { x, y, w, h };
+    },
+  },
 };
 
 const [slug, atArg, outArg, waitArg] = process.argv.slice(2);
