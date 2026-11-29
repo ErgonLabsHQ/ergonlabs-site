@@ -109,15 +109,19 @@ class Stage extends Clock {
   /** A small filled label, like the measurement badges in a design tool. */
   private tag(t: string, x: number, y: number, align: CanvasTextAlign = 'left', color = PINK) {
     const { ctx } = this;
-    ctx.font = '700 10.5px "Geist Mono", ui-monospace, monospace';
+    // on a phone the screen is drawn at about half size, so the labels shrink with it
+    const small = this.W < 600;
+    ctx.font = `700 ${small ? 8 : 10.5}px "Geist Mono", ui-monospace, monospace`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const w = ctx.measureText(t).width + 10;
+    const pad = small ? 3 : 5;
+    const half = small ? 6 : 8;
+    const w = ctx.measureText(t).width + pad * 2;
     const x0 = clamp(align === 'left' ? x : align === 'right' ? x - w : x - w / 2, 2, this.W - w - 2);
     ctx.fillStyle = color;
-    ctx.fillRect(Math.round(x0), Math.round(y - 8), Math.round(w), 16);
+    ctx.fillRect(Math.round(x0), Math.round(y - half), Math.round(w), half * 2);
     ctx.fillStyle = '#fff';
-    ctx.fillText(t, Math.round(x0) + 5, Math.round(y) + 0.5);
+    ctx.fillText(t, Math.round(x0) + pad, Math.round(y) + 0.5);
     ctx.fillStyle = PINK;
   }
 
@@ -479,6 +483,21 @@ function initStory() {
       marks();
     }
   };
+
+  // The screen grows as fixes land (more space, larger type). On a short window it would spill over the
+  // checklist above it and off the bottom, so scale it to the room it has. Phones size it in CSS.
+  const fit = () => {
+    if (innerWidth < 900) {
+      screen.style.zoom = '';
+      return;
+    }
+    const z = Math.min(1, (mid.clientHeight - 14) / screen.offsetHeight, mid.clientWidth / screen.offsetWidth);
+    screen.style.zoom = z < 0.995 ? z.toFixed(3) : '';
+  };
+  const fitWatch = new ResizeObserver(fit);
+  fitWatch.observe(screen);
+  fitWatch.observe(mid);
+  fit();
 
   if (FILM) {
     apply(0);
