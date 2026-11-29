@@ -1,0 +1,32 @@
+---
+import { amount, cases, facts, prompt } from '../../lab/reasoning/invoice';
+
+interface Props {
+  story?: boolean;
+}
+const { story = false } = Astro.props;
+---
+
+<figure class="rs-desk" data-desk data-reasoning-cover={story ? '' : undefined}>
+  <figcaption class="rs-desk-head">
+    <span>Invoice #042</span>
+    <b data-mode-label>Three records</b>
+  </figcaption>
+  <dl class="rs-facts">
+    {facts.map((fact) => (
+      <div data-fact={fact.id}>
+        <dt>{fact.label}</dt>
+        <dd><strong data-amount>{amount(fact.id, cases[0])}</strong><span>{fact.source}</span></dd>
+      </div>
+    ))}
+  </dl>
+  <canvas class="rs-canvas" data-canvas aria-hidden="true"></canvas>
+  <div class="rs-readout" data-readout>
+    <div>
+      <span data-line-label>Question</span>
+      <p data-line>{prompt}</p>
+    </div>
+    <strong data-answer hidden></strong>
+  </div>
+  <div class="rs-beats" aria-hidden="true"><i data-beats></i></div>
+</figure>

@@ -18,14 +18,14 @@ export interface Piece {
 export const pieces: Piece[] = [
   {
     href: '/lab/reasoning',
-    title: 'When should an LLM think longer?',
-    blurb: 'Put one invoice through three approaches to LLM reasoning. See where extra attempts help, what a records check catches, and how to decide what is worth paying for.',
+    title: 'How does an LLM reason?',
+    blurb: 'Watch a model read an invoice, miss a clue and change its answer. Then run the same case yourself and see what changes when the app checks the records.',
     date: '2026-11-29',
     topic: 'AI',
     kind: 'Interactive',
     minutes: 4,
     image: '/lab/reasoning.png',
-    alt: 'Rows of tiles compare 12 billed units with 10 received, leading to a hold on the invoice',
+    alt: 'An isometric owl beside three invoice records and an amber decision tile showing that two units are short',
   },
   {
     href: '/lab/arrival',

@@ -1,55 +1,66 @@
-type Decision = 'ready' | 'hold' | 'review';
-
-export const labels: Record<Decision, string> = {
-  ready: 'Ready for approval',
-  hold: 'Hold the invoice',
-  review: 'Send to a person',
-};
+export type Fact = 'billed' | 'ordered' | 'received';
+export type Mode = 'quick' | 'reasoning' | 'rule';
 
 export const billed = 12;
-
-interface InvoiceCase {
-  id: string;
-  name: string;
-  received: number | null;
-  drafts: readonly [Decision, Decision, Decision];
-}
-
-// Fixed drafts let the reader change the evidence without depending on a model call.
+export const ordered = 12;
 export const cases = [
-  { id: 'partial', name: 'Partial delivery', received: 10, drafts: ['ready', 'ready', 'hold'] },
-  { id: 'complete', name: 'Full delivery', received: 12, drafts: ['ready', 'ready', 'ready'] },
-  { id: 'missing', name: 'Missing receipt', received: null, drafts: ['ready', 'hold', 'hold'] },
-] as const satisfies readonly InvoiceCase[];
+  { id: 'partial', name: '10 received', received: 10 },
+  { id: 'complete', name: '12 received', received: 12 },
+  { id: 'missing', name: 'Receipt missing', received: null },
+] as const;
 
-export function recordSummary(received: InvoiceCase['received']) {
-  return received === null ? 'Warehouse record unavailable' : `Warehouse record shows ${received} units received`;
+export const facts = [
+  { id: 'billed', label: 'Billed', source: 'Invoice' },
+  { id: 'ordered', label: 'Ordered', source: 'Purchase order' },
+  { id: 'received', label: 'Received', source: 'Warehouse receipt' },
+] as const;
+
+export const modes: { id: Mode; label: string }[] = [
+  { id: 'quick', label: 'Quick answer' },
+  { id: 'reasoning', label: 'More reasoning' },
+  { id: 'rule', label: 'App checks the rule' },
+];
+
+export type InvoiceCase = (typeof cases)[number];
+type Tone = 'neutral' | 'miss' | 'match' | 'review';
+
+export interface Beat {
+  line: string;
+  answer?: string;
+  tone?: Tone;
+  fact?: Fact;
 }
 
-export function compare({ received, drafts }: InvoiceCase) {
-  const [first, second, third] = drafts;
-  const vote = first === second || first === third ? first : second === third ? second : 'review';
-  const checked: Decision = received === null ? 'review' : received < billed ? 'hold' : 'ready';
-  const evidence = received === null
-    ? 'The receiving record is missing. A person has to find it before the invoice can move on.'
-    : received < billed
-      ? `The receiving record accounts for ${received} of the ${billed} billed units. The invoice stays on hold.`
-      : `The receiving record accounts for all ${billed} billed units. The invoice can go to approval.`;
+export const prompt = 'Can this invoice go to approval?';
 
-  return [
+export function amount(fact: Fact, invoice: InvoiceCase) {
+  return { billed, ordered, received: invoice.received }[fact];
+}
+
+export function trace(mode: Mode, invoice: InvoiceCase): Beat[] {
+  const first = { fact: 'billed', line: `Read the invoice. It bills for ${billed} units.` } as const;
+  if (mode === 'quick') return [
+    first,
+    { fact: 'ordered', line: `Compare ${billed} billed with ${ordered} ordered.` },
     {
-      name: 'One answer', work: '1 draft', result: labels[first],
-      detail: first === checked ? 'The first draft agrees with the rule in this case.' : 'The first draft skips an exception in the receiving record.',
-      verdict: first === checked ? 'Matches the rule' : 'Misses the rule',
-    },
-    {
-      name: 'Three answers, one vote', work: '3 drafts', result: labels[vote],
-      detail: `The drafts vote ${drafts.join(', ')}. A tie would go to a person.`,
-      verdict: vote === checked ? 'Matches the rule' : 'Misses the rule',
-    },
-    {
-      name: 'One answer with a check', work: '1 draft · 1 records check', result: labels[checked],
-      detail: evidence, verdict: 'Rule applied',
+      line: 'Matched the order. Skipped the receipt.',
+      answer: 'Ready for approval',
+      tone: invoice.received === billed ? 'neutral' : 'miss',
     },
   ];
+
+  const { received } = invoice;
+  const receipt: Beat = {
+    fact: 'received',
+    line: received === null ? 'Look for the receiving record. It is missing.' : `Read the receipt. It shows ${received} units arrived.`,
+  };
+  const result: Beat = received === null
+    ? { line: 'Unknown how many arrived.', answer: 'Send to a person', tone: 'review' }
+    : received < billed
+      ? { line: `${billed} billed − ${received} received = ${billed - received} units short.`, answer: 'Hold the invoice', tone: 'match' }
+      : { line: `${billed} billed = ${received} received.`, answer: 'Ready for approval', tone: 'match' };
+
+  return mode === 'rule'
+    ? [first, receipt, result]
+    : [first, { fact: 'ordered', line: `The order shows ${ordered} units requested.` }, receipt, result];
 }

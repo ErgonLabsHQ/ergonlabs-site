@@ -43,15 +43,16 @@ const SHOTS = {
     },
   },
   reasoning: {
-    at: 0,
-    hide: '.rs-intro { visibility: hidden; }',
+    scrollTo: '[data-shot-reasoning]',
+    wait: 3300,
+    hide: '.rs-copy, .rs-stage-bar { visibility: hidden; }',
     focus: () => {
       const b = document.querySelector('[data-reasoning-cover]').getBoundingClientRect();
-      // At 2.5×, even CSS coordinates land on whole pixels in the 1600×1040 image.
-      const w = 640;
-      const h = 416;
-      const x = 2 * Math.round((b.left + (b.width - w) / 2) / 2);
-      const y = 2 * Math.round((b.top + (b.height - h) / 2) / 2);
+      // At 40/19×, these CSS coordinates land on whole pixels in the image.
+      const w = 760;
+      const h = 494;
+      const x = 19 * Math.round((b.left + (b.width - w) / 2) / 19);
+      const y = 19 * Math.round((b.top + (b.height - h) / 2) / 19);
       return { x, y, w, h };
     },
   },

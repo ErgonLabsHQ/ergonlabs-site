@@ -42,12 +42,14 @@ export interface StoryOpts {
    * motion at all (first paint, film).
    */
   show: (i: number, forward: boolean, instant: boolean) => void;
+  /** Optional viewport position of the active card, in px. */
+  focusY?: () => number;
   onResize?: () => void;
 }
 
 /**
- * Wire the step cards ([data-step]) to the scene. The card crossing the middle of the viewport is the current
- * step. Returns goto() so film mode and tests can drive the same steps.
+ * Wire the step cards ([data-step]) to the scene. The card crossing the focus line is the current step.
+ * Returns goto() so film mode and tests can drive the same steps.
  */
 export function scrollStory(o: StoryOpts) {
   let cur = -1;
@@ -63,20 +65,31 @@ export function scrollStory(o: StoryOpts) {
     return { goto, current: () => cur };
   }
   const stepEls = $$('[data-step]');
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        const i = stepEls.indexOf(e.target as HTMLElement);
-        stepEls.forEach((el, k) => el.classList.toggle('on', k === i));
-        goto(i);
-      }
-    },
-    { rootMargin: '-48% 0px -48% 0px' },
-  );
-  stepEls.forEach((el) => io.observe(el));
+  const showIntersecting = (entries: IntersectionObserverEntry[]) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const i = stepEls.indexOf(e.target as HTMLElement);
+      stepEls.forEach((el, k) => el.classList.toggle('on', k === i));
+      goto(i);
+    }
+  };
+  let io: IntersectionObserver | undefined;
+  function observeSteps() {
+    const y = o.focusY?.();
+    const rootMargin = y === undefined
+      ? '-48% 0px -48% 0px'
+      : `-${Math.max(0, y - 8)}px 0px -${Math.max(0, innerHeight - y - 8)}px 0px`;
+    io?.disconnect();
+    const observer = new IntersectionObserver(showIntersecting, { rootMargin });
+    stepEls.forEach((el) => observer.observe(el));
+    io = observer;
+  }
+  observeSteps();
   runWhileVisible(o.stage, o.scene);
-  addEventListener('resize', () => o.onResize?.());
+  addEventListener('resize', () => {
+    if (o.focusY) observeSteps();
+    o.onResize?.();
+  });
   goto(0, true);
   stepEls[0]?.classList.add('on');
   o.scene.draw();
