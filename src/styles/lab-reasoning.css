@@ -226,3 +226,52 @@
   .rs-facts > div,
   .rs-beats i { transition: none; }
 }
+
+/* ---------- film capture (?film): the walkthrough alone, captions on the left ---------- */
+html.film .rs-step,
+html.film .rs-stage-bar,
+html.film .rs-main > section:not(.rs-story),
+html.film .lab-faq {
+  display: none !important;
+}
+html.film .rs-story {
+  position: relative;
+  height: 100vh;
+}
+html.film .rs-story-grid {
+  height: 100%;
+  padding-top: 0;
+  align-items: center;
+}
+html.film .rs-stage {
+  position: static;
+  grid-column: 2;
+  align-self: center;
+  margin: 0;
+}
+@media (min-width: 900px) {
+  html.film .cw-cap {
+    left: 6vw;
+    width: 32vw;
+  }
+}
+html.film .cw-cap .chip[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  html.film .rs-story-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 320px;
+  }
+  html.film .rs-stage {
+    align-self: stretch;
+  }
+  html.film .rs-stage .rs-canvas {
+    height: 400px;
+  }
+  html.film .rs-stage .rs-facts dd span {
+    display: inline;
+  }
+}

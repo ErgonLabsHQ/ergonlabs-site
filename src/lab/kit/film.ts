@@ -10,9 +10,10 @@ import { $ } from './story';
 export type Cue = [number, string, ...unknown[]];
 
 export function filmRig(scene: Clock, run: (cue: Cue) => void) {
-  const cap = $('[data-cap]');
   const capChip = $('[data-cap-chip]');
   const capH = $('[data-cap-h]');
+  // the block that holds the heading: other things on a page may carry data-cap too (the token limit does)
+  const cap = capH?.closest<HTMLElement>('[data-cap]') ?? null;
   const capSub = $('[data-cap-sub]');
   let queue: { t: number; cue: Cue }[] = [];
   let capAt = -9;

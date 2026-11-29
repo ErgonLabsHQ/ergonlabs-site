@@ -88,6 +88,11 @@ const schema = pieceSchema(piece.href, Astro.site?.origin ?? 'https://www.ergonl
     <section class="rs-story dk">
       <div class="wrap rs-story-grid">
         <div class="rs-copy">
+          <div class="cw-cap" data-cap aria-hidden="true">
+            <span class="chip" data-cap-chip hidden></span>
+            <p class="cw-cap-h" data-cap-h></p>
+            <p class="cw-cap-sub" data-cap-sub hidden></p>
+          </div>
           <article class="rs-step on" data-step>
             <a class="chip" href="/lab">Ergon Labs · AI</a>
             <h1>{piece.title}</h1>

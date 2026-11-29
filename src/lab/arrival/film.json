@@ -1,0 +1,16 @@
+{
+  "voice": "takes: ElevenLabs Anass IXzIzGGcY9pbRlP9ETkI (eleven_v4)",
+  "tempo": 1.06,
+  "gap": 0.38,
+  "tail": 1.6,
+  "lines": [
+    { "say": "Design, taken apart.",
+      "cues": [] },
+    { "say": "Short guides to how good interfaces get made. Each one runs in your browser, on something you can change yourself.",
+      "cues": [[0, "cap", "", "Short guides to how good interfaces get made."], [1.2, "drop", 0.72, 0.62]] },
+    { "say": "Eight fixes on one booking screen. Why motion feels good. And more on the way.",
+      "cues": [[0, "cap", "The guides", "Same screen, eight fixes."], [0.2, "drop", 0.3, 0.7], [2.4, "cap", "The guides", "Why motion feels good."], [2.4, "drop", 0.75, 0.4]] },
+    { "say": "It's all on our site. Come and take it apart.",
+      "cues": [[0, "cap", "Ergon Labs", "Take it apart yourself.", "ergonlabs.studio/lab/arrival"], [0.3, "drop", 0.5, 0.6]] }
+  ]
+}

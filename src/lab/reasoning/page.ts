@@ -1,4 +1,5 @@
-import { $, $$, mobile, runWhileVisible, scrollStory } from '../kit/story';
+import { $, $$, FILM, mobile, runWhileVisible, scrollStory } from '../kit/story';
+import { filmRig } from '../kit/film';
 import { ReasoningScene } from './scene';
 import { amount, cases, modes, prompt, trace, type Beat, type Fact, type InvoiceCase, type Mode } from './invoice';
 
@@ -97,6 +98,8 @@ if (stage && storyDesk) {
     const step = chapters[story.current()];
     if (step) desk.play(step.mode, step.invoice, true);
   });
+  // Film: the timeline moves the walkthrough. One cue: ['step', n] plays chapter n.
+  if (FILM) filmRig(desk.scene, (c) => c[1] === 'step' && story.goto(c[2] as number));
 }
 
 const sandbox = $('[data-reasoning-sandbox]');

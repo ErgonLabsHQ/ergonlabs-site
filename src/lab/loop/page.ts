@@ -129,8 +129,8 @@ function initStory() {
   const insets = () => {
     ring.inset = FILM
       ? mobile()
-        ? { l: 16, r: 16, t: 330, b: 60 }
-        : { l: innerWidth * 0.44, r: 60, t: 70, b: 40 }
+        ? { l: 16, r: 16, t: 250, b: 150 }
+        : { l: innerWidth * 0.34, r: 350, t: 70, b: 40 }
       : mobile()
         ? { l: 10, r: 10, t: 96, b: Math.round(innerHeight * 0.36) }
         : { l: Math.max(18, (innerWidth - 1102) / 2) + Math.min(340, innerWidth * 0.28) + 8, r: Math.max(18, (innerWidth - 1102) / 2) + Math.min(270, innerWidth * 0.21) + 8, t: 84, b: 30 };

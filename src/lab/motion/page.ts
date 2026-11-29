@@ -4,6 +4,7 @@
 // Everything runs on the lab clock (kit/clock.ts), so a capture is the same on every run.
 import { Clock, DT, clamp, lerp } from '../kit/clock';
 import { $, $$, FILM, runWhileVisible } from '../kit/story';
+import { filmRig } from '../kit/film';
 
 const INK = '#111318';
 const BLUE = '#2340e8';
@@ -61,7 +62,8 @@ class Exhibit extends Clock {
       this.pointer = { x: ev.clientX - r.left, y: ev.clientY - r.top };
     });
     canvas.addEventListener('pointerleave', () => (this.pointer = null));
-    runWhileVisible(canvas, this);
+    // a film steps every exhibit itself, one video frame at a time
+    if (!FILM) runWhileVisible(canvas, this);
   }
   size() {
     const r = this.canvas.getBoundingClientRect();
@@ -221,9 +223,13 @@ function choice(name: string) {
 }
 const ms = (s: number) => `${Math.round(s * 1000)} ms`;
 
+const all: Exhibit[] = [];
 function make(id: string) {
   const c = $<HTMLCanvasElement>(`[data-exhibit="${id}"]`);
-  return c ? new Exhibit(c) : null;
+  if (!c) return null;
+  const e = new Exhibit(c);
+  all.push(e);
+  return e;
 }
 
 function initExhibits() {
@@ -547,6 +553,35 @@ function initBench() {
   };
 }
 
+// Film: one exhibit fills the frame at a time. Cues: ['show', n] puts up the opening (0), exhibit n (1 to 7) or
+// the closing card (8); ['pick', name, value] presses one of an exhibit's two-way switches.
+function initFilm() {
+  const shots = [$('.mo-hero'), ...$$('.mo-ex')];
+  const master = {
+    time: 0,
+    step() {
+      this.time += DT;
+      all.forEach((e) => e.step());
+    },
+    draw() {
+      all.forEach((e) => e.draw());
+    },
+  };
+  filmRig(master as unknown as Clock, (c) => {
+    if (c[1] === 'show') {
+      shots.forEach((el, i) => el?.classList.toggle('film-on', i === c[2]));
+      document.documentElement.classList.toggle('film-end', c[2] === shots.length);
+      all.forEach((e) => {
+        e.time = 0;
+        e.size();
+      });
+    } else if (c[1] === 'pick') {
+      $<HTMLButtonElement>(`[data-pick="${c[2]}"][value="${c[3]}"]`)?.click();
+    }
+  });
+}
+
 if (FILM) document.documentElement.classList.add('film');
 initExhibits();
 initBench();
+if (FILM) initFilm();

@@ -1,0 +1,32 @@
+{
+  "voice": "takes: ElevenLabs Anass IXzIzGGcY9pbRlP9ETkI (eleven_v4)",
+  "tempo": 1.06,
+  "gap": 0.38,
+  "tail": 1.6,
+  "lines": [
+    { "say": "An AI agent is a loop.",
+      "cues": [[0, "to", 0, 0.01], [0, "cap", "", "An AI agent is a loop."]] },
+    { "say": "A model can only write text. Put it in a loop with a few tools, and it can get things done.",
+      "cues": [[0, "cap", "", "A model can only write text.", "Put it in a loop with a few tools and it can get things done."]] },
+    { "say": "A customer wants their money back. The app builds one request: its instructions, three tools the model may ask for, and the customer's message.",
+      "cues": [[0, "cap", "The request", "A customer wants their money back."], [0, "to", 0.135, 5.5]] },
+    { "say": "The model can't look anything up. So it writes one line: the name of a tool, and the details to pass in.",
+      "cues": [[0, "cap", "Text out", "The model can only write text."], [0, "to", 0.225, 5.5]] },
+    { "say": "Your code spots that line, runs the real function, and gets the booking back. The model never touched your database.",
+      "cues": [[0, "cap", "The app runs it", "Your code does the work."], [0, "to", 0.315, 5.5]] },
+    { "say": "The result joins the conversation, and everything is sent to the model again. That's one lap.",
+      "cues": [[0, "cap", "Back in", "The result joins the conversation."], [0, "to", 0.405, 4.5]] },
+    { "say": "Then it goes round again. Second lap: check the refund rules. Third: send the money. Every lap reads the whole conversation again, so each one costs more than the last.",
+      "cues": [[0, "cap", "Again", "Then it goes round again."], [0, "to", 0.605, 10]] },
+    { "say": "It stops when the model writes an answer instead of a tool call. Nobody told it to finish. It chose to answer, and the app took that as the end.",
+      "cues": [[0, "cap", "Stop", "It stops when the model writes an answer."], [0, "to", 0.695, 5]] },
+    { "say": "When a tool fails, the error is just more text. The app passes it back, the model reads it, and tries again.",
+      "cues": [[0, "cap", "A tool fails", "An error is just more text."], [0, "to", 0.845, 6.5]] },
+    { "say": "And the guard rails are your code. The app holds the payment until a person says yes, and it caps the number of laps.",
+      "cues": [[0, "cap", "Limits", "The guard rails are your code."], [0, "to", 0.995, 6.5]] },
+    { "say": "A model, some tools, and a loop. That's an agent.",
+      "cues": [[0, "cap", "", "A model, some tools and a loop."]] },
+    { "say": "The interactive version is on our site. Go and break it.",
+      "cues": [[0, "cap", "Ergon Labs", "Run it yourself.", "ergonlabs.studio/lab/agent-loop"]] }
+  ]
+}

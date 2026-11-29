@@ -445,3 +445,37 @@ html.film *::after {
 .ar-guide:focus-visible {
   outline-color: #efefef;
 }
+
+/* film: the opening screen keeps its title; the lines under it come from the timeline */
+.ar-cap {
+  display: none;
+}
+html.film .ar-title .lede,
+html.film .ar-acts {
+  display: none;
+}
+html.film .ar-title {
+  max-width: 640px;
+}
+html.film .ar-cap {
+  display: block;
+  margin-top: 30px;
+  min-height: 120px;
+}
+html.film .ar-cap .chip {
+  margin-bottom: 14px;
+}
+html.film .ar-cap .chip[hidden] {
+  display: none;
+}
+html.film .ar-cap-h {
+  font: 600 30px/1.2 var(--font);
+  letter-spacing: -0.02em;
+  color: #f3f7f5;
+  max-width: 22ch;
+}
+html.film .ar-cap-sub {
+  margin-top: 16px;
+  font: 500 17px/1.3 var(--mono);
+  color: #f5a524;
+}

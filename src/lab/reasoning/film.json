@@ -1,0 +1,26 @@
+{
+  "voice": "takes: ElevenLabs Anass IXzIzGGcY9pbRlP9ETkI (eleven_v4)",
+  "tempo": 1.06,
+  "gap": 0.38,
+  "tail": 1.6,
+  "lines": [
+    { "say": "Your supplier billed you for twelve units. Your warehouse logged ten. The AI says the invoice is ready.",
+      "cues": [[0, "step", 0], [0, "cap", "", "Billed for 12. Received 10. The AI says it's ready."]] },
+    { "say": "If someone has to catch that mistake every time, how much work has the AI saved?",
+      "cues": [[0, "cap", "", "How much work has the AI saved?"]] },
+    { "say": "Here is the quick answer. The model finds twelve on the invoice and twelve on the purchase order, and marks it ready. It never opened the receipt.",
+      "cues": [[0, "cap", "Quick answer", "It looks right at a glance."], [0.3, "step", 1]] },
+    { "say": "Give it more room to reason, and it reads the receipt too. Twelve billed, minus ten received, leaves two units short. Hold the invoice.",
+      "cues": [[0, "cap", "More reasoning", "The receipt changes the decision."], [0.3, "step", 2]] },
+    { "say": "That subtraction is the reasoning: two facts combined into a conclusion. Some models can spend more computation on steps like that before they answer.",
+      "cues": [[0, "cap", "More reasoning", "Two facts, combined into a conclusion."]] },
+    { "say": "Now take the receipt away. The count is unknown, so the invoice goes to a person, with the missing document named.",
+      "cues": [[0, "cap", "Missing evidence", "Unknown goes to a person."], [0.3, "step", 3]] },
+    { "say": "And where the rule is already known, the app can check it. It matches the order and the receipt, and applies your policy in code.",
+      "cues": [[0, "cap", "Verification", "Put the approval rule in the app."], [0.3, "step", 4]] },
+    { "say": "Use the model to read. Use the app to check. Your team keeps the sign-off.",
+      "cues": [[0, "cap", "", "The model reads. The app checks. Your team signs off."]] },
+    { "say": "Run the invoice yourself on our site.",
+      "cues": [[0, "cap", "Ergon Labs", "Run it yourself.", "ergonlabs.studio/lab/reasoning"]] }
+  ]
+}

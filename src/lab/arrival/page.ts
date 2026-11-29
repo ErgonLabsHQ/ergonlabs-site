@@ -57,7 +57,8 @@ function initWorld() {
   });
   measure();
 
-  if (FILM) filmRig(world, () => {});
+  // Film: the entrance plays by itself; ['drop', x, y] sends a ripple from that point (fractions of the frame).
+  if (FILM) filmRig(world, (c) => c[1] === 'drop' && world.drop((c[2] as number) * innerWidth, (c[3] as number) * innerHeight));
   else {
     world.start();
     document.addEventListener('visibilitychange', () => (document.hidden ? world.stop() : world.start()));

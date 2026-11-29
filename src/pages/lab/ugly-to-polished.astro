@@ -18,7 +18,7 @@ const fixes = [
   {
     k: 'Spacing',
     h: 'Put every gap on one scale.',
-    p: 'The gaps on this screen were typed in one at a time, and no two match. Pick a short scale, here multiples of 4, and every gap has to be one of them.',
+    p: 'The gaps on this screen were typed in one at a time, with no scale behind them. Pick a short scale, here multiples of 4, and every gap has to be one of them.',
     rule: 'Every gap comes from one short scale. Things that belong together sit closer.',
   },
   {
@@ -129,6 +129,12 @@ const schema = pieceSchema('/lab/ugly-to-polished', Astro.site?.origin ?? 'https
           </ol>
 
           <div class="pl-notes">
+            {/* film only: the opening and closing lines of the video (lab/kit/film.ts fills it) */}
+            <div class="pl-end" data-cap aria-hidden="true">
+              <span class="pl-k" data-cap-chip hidden></span>
+              <h2 data-cap-h></h2>
+              <p class="pl-end-sub" data-cap-sub hidden></p>
+            </div>
             <article class="pl-note" data-note>
               <a class="pl-k" href="/lab">Ergon Labs · Design</a>
               <h1>Same screen, eight fixes.</h1>

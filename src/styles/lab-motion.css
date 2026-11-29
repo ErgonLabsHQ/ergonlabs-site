@@ -286,3 +286,145 @@ html.film .foot,
 html.film .cursor {
   display: none !important;
 }
+
+/* one exhibit fills the frame at a time (film-on is set by the timeline) */
+.mo-end {
+  display: none;
+}
+html.film,
+html.film body {
+  background: var(--mo-ground);
+}
+html.film .mo-hero,
+html.film .mo-ex,
+html.film .mo-bench,
+html.film .mo-left,
+html.film .lab-faq,
+html.film .mo-knob {
+  display: none;
+}
+html.film .mo-gallery {
+  padding: 0;
+}
+html.film .mo-gallery .wrap {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+html.film .mo-ex.film-on {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.5fr);
+  align-items: stretch;
+}
+html.film .mo-ex.film-on .mo-txt {
+  justify-content: center;
+  padding: 0 44px 0 64px;
+}
+html.film .mo-ex.film-on h2 {
+  font-size: 44px;
+  line-height: 1.04;
+}
+html.film .mo-ex.film-on p {
+  margin-top: 18px;
+  font-size: 18px;
+}
+html.film .mo-k {
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+html.film .mo-pick button {
+  font-size: 12px;
+}
+html.film .mo-hero.film-on {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+}
+html.film .mo-hero .lede {
+  display: none;
+}
+html.film.film-end .mo-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  position: fixed;
+  inset: 0;
+  padding: 0 8vw;
+  background: var(--mo-ground);
+  color: var(--mo-ink);
+}
+html.film .mo-end .chip {
+  background: var(--mo-ink);
+  color: #fff;
+  margin-bottom: 22px;
+}
+html.film .mo-end h2 {
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  max-width: 14ch;
+}
+html.film .mo-end-sub {
+  margin-top: 22px;
+  font: 500 20px/1.3 var(--mono);
+  color: var(--mo-blue);
+}
+@media (max-width: 899px) {
+  html.film .mo-ex.film-on {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    padding: 120px 0 0;
+  }
+  html.film .mo-ex.film-on .mo-txt {
+    padding: 0 30px 34px;
+  }
+  html.film .mo-ex.film-on h2 {
+    font-size: 38px;
+  }
+  html.film .mo-canvas {
+    height: 100%;
+  }
+  html.film .mo-hero.film-on {
+    padding: 0;
+  }
+  html.film .mo-end h2 {
+    font-size: 46px;
+  }
+  html.film .mo-end-sub {
+    font-size: 17px;
+  }
+}
+html.film .mo-ex.film-on .mo-canvas {
+  height: 430px;
+  min-height: 0;
+  align-self: center;
+  border-left: 0;
+}
+html.film .mo-end .chip[hidden] {
+  display: none;
+}
+html.film .mo-end h2 {
+  max-width: 18ch;
+}
+@media (max-width: 899px) {
+  html.film .mo-ex.film-on .mo-canvas {
+    height: 560px;
+    align-self: start;
+  }
+}
+@media (max-width: 899px) {
+  /* under 520 px the exhibit stacks its graph above its track, which is what a vertical frame needs */
+  html.film .mo-ex.film-on .mo-canvas {
+    width: calc(100% - 44px);
+    margin: 0 22px;
+    height: 560px;
+    border-top: 0;
+  }
+}

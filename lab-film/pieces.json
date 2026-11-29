@@ -1,5 +1,6 @@
 {
   "context-window": "desk",
+  "reasoning": "reasoning",
   "agent-loop": "loop",
   "rag": "rag",
   "cost": "cost",

@@ -330,6 +330,19 @@ html.film .rg-caps,
 html.film .rg-rail {
   display: none !important;
 }
+/* wide film: caption on the left, the ring in the middle, the transcript on the right, none overlapping */
 html.film .rg-side {
-  right: 60px;
+  right: 40px;
+  top: 60px;
+  bottom: 40px;
+  width: 290px;
+}
+@media (min-width: 900px) {
+  html.film .rg .cw-cap {
+    left: 5vw;
+    width: 27vw;
+  }
+  html.film .rg .cw-cap-h {
+    font-size: 40px;
+  }
 }
