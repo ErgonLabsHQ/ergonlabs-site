@@ -197,3 +197,12 @@ html.film .ct-meter {
     right: 24px;
   }
 }
+
+/* phones: the captions here run long, so set them a little smaller to leave the scene in view */
+@media (max-width: 899px) {
+  .ct .rg-cap p {
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+}

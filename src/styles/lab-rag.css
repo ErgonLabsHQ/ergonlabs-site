@@ -140,3 +140,12 @@
 html.film .rb {
   height: auto;
 }
+
+/* phones: the captions here run long, so set them a little smaller to leave the scene in view */
+@media (max-width: 899px) {
+  .rb .rg-cap p {
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+}

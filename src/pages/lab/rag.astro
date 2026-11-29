@@ -87,8 +87,9 @@ const steps = [
     chip: 'Keep score',
     h: 'So measure it.',
     p: [
-      `Fix one question by eye and you break another. So we wrote ${spell(of)} questions and noted which passage each answer should come from. Word search gets ${scores[0].g.right} right, meaning gets ${scores[1].g.right}, and both together get ${scores[2].g.right}.`,
-      `Meaning search misses "${QUESTIONS[2].text}" because a code has no meaning to match, only its letters. That's why real systems run both. With ${spell(best.k)} slips of ${spell(best.size)} sentences, both together get all ${spell(scores[3].g.right)}. The model then reads ${best.k * best.size} sentences a question, up from ${words.k * words.size}, and you pay for each.`,
+      `Fix one question by eye and you break another. So we wrote ${spell(of)} questions and noted which passage each answer should come from. Words get ${scores[0].g.right} right, meaning ${scores[1].g.right}, both together ${scores[2].g.right}.`,
+      `Meaning misses "${QUESTIONS[2].text}": a code has only its letters to match, which is why real systems run both. ${spell(best.k)[0].toUpperCase() + spell(best.k).slice(1)} slips of ${spell(best.size)} sentences gets all ${spell(scores[3].g.right)}, and the model reads ${best.k * best.size} sentences a question, up from ${words.k * words.size}.`,
+      "Give us your real tickets and we'll build that question set before we change anything.",
     ],
   },
 ];
