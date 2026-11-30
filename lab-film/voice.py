@@ -26,7 +26,7 @@ import edge_tts
 ROOT = Path(__file__).resolve().parent.parent
 SCENES = json.loads((Path(__file__).resolve().parent / 'pieces.json').read_text(encoding='utf-8'))
 FILM: dict = {}
-LEAD = 0.6  # silence before the first line
+LEAD = 0.6  # silence before the first line, unless the film sets "lead" (a cold-open film uses about 0.05)
 
 
 def duration(path: Path) -> float:
@@ -86,7 +86,7 @@ async def main(slug: str, work: Path) -> None:
         )
         clips.append(wav)
 
-    starts, t = [], LEAD
+    starts, t = [], FILM.get('lead', LEAD)
     for wav in clips:
         starts.append(round(t, 3))
         t += duration(wav) + FILM['gap']
